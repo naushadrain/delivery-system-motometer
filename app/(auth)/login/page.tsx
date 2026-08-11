@@ -1,0 +1,249 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Eye, EyeOff, Lock, Mail, ArrowRight } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+export default function LoginPage() {
+    const [showPassword, setShowPassword] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const handleLogin = (e: React.FormEvent) => {
+        e.preventDefault();
+
+
+    };
+
+    return (
+        <main className="min-h-screen bg-slate-50 dark:bg-[#0B1220]">
+            <div className="grid min-h-screen lg:grid-cols-2">
+
+                {/* Left - Branding */}
+                <div className="relative hidden overflow-hidden lg:flex">
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#123A9C] via-[#2A6CE7] to-[#26D9F0]" />
+
+                    {/* Decorative circles */}
+                    <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+                    <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+
+                    <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
+
+                        {/* Logo */}
+                        <div>
+                            <div className="inline-flex rounded-2xl bg-white px-6 py-4 shadow-xl">
+                                <Image
+                                    src="/logo.jpeg"
+                                    alt="MOTOMETER Nepal"
+                                    width={240}
+                                    height={120}
+                                    className="h-auto w-[210px] object-contain"
+                                    priority
+                                />
+                            </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="max-w-xl text-white">
+                            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-cyan-100">
+                                Delivery Management System
+                            </p>
+
+                            <h1 className="text-4xl font-bold leading-tight xl:text-5xl">
+                                Manage your deliveries
+                                <span className="block text-cyan-200">
+                                    smarter and faster.
+                                </span>
+                            </h1>
+
+                            <p className="mt-6 max-w-lg text-base leading-7 text-blue-50/90">
+                                Manage vendors, riders, vehicles, orders and
+                                deliveries from one powerful platform built
+                                for MOTOMETER Nepal.
+                            </p>
+
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm backdrop-blur-sm">
+                                    Vendor Management
+                                </div>
+
+                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm backdrop-blur-sm">
+                                    Rider Management
+                                </div>
+
+                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm backdrop-blur-sm">
+                                    Delivery Tracking
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <p className="text-sm text-white/70">
+                            © {new Date().getFullYear()} MOTOMETER Nepal. All
+                            rights reserved.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Right - Login */}
+                <div className="flex items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
+                    <div className="w-full max-w-md">
+
+                        {/* Mobile Logo */}
+                        <div className="mb-8 flex justify-center lg:hidden">
+                            <Image
+                                src="/logo.jpeg"
+                                alt="MOTOMETER Nepal"
+                                width={220}
+                                height={110}
+                                className="h-auto w-[190px] object-contain"
+                                priority
+                            />
+                        </div>
+
+                        {/* Heading */}
+                        <div className="mb-8 text-center lg:text-left">
+                            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
+                                Welcome Back
+                            </p>
+
+                            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                Sign in to your account
+                            </h2>
+
+                            <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
+                                Enter your credentials to access the
+                                MOTOMETER Nepal delivery management system.
+                            </p>
+                        </div>
+
+                        {/* Login Card */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#111C2E] sm:p-8">
+
+                            <form onSubmit={handleLogin} className="space-y-5">
+
+                                {/* Email */}
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">
+                                        Email Address
+                                    </Label>
+
+                                    <div className="relative">
+                                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+                                        <Input
+                                            id="email"
+                                            type="email"
+                                            placeholder="admin@motometer.com"
+                                            value={email}
+                                            onChange={(e) =>
+                                                setEmail(e.target.value)
+                                            }
+                                            className="h-11 pl-10"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Password */}
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="password">
+                                            Password
+                                        </Label>
+
+                                        <Link
+                                            href="/forgot-password"
+                                            className="text-sm font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
+                                        >
+                                            Forgot password?
+                                        </Link>
+                                    </div>
+
+                                    <div className="relative">
+                                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+                                        <Input
+                                            id="password"
+                                            type={
+                                                showPassword
+                                                    ? "text"
+                                                    : "password"
+                                            }
+                                            placeholder="Enter your password"
+                                            value={password}
+                                            onChange={(e) =>
+                                                setPassword(e.target.value)
+                                            }
+                                            className="h-11 pl-10 pr-10"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowPassword(
+                                                    !showPassword
+                                                )
+                                            }
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-white"
+                                            aria-label={
+                                                showPassword
+                                                    ? "Hide password"
+                                                    : "Show password"
+                                            }
+                                        >
+                                            {showPassword ? (
+                                                <EyeOff className="h-4 w-4" />
+                                            ) : (
+                                                <Eye className="h-4 w-4" />
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Remember */}
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox id="remember" />
+
+                                    <Label
+                                        htmlFor="remember"
+                                        className="cursor-pointer text-sm font-normal text-slate-500 dark:text-slate-400"
+                                    >
+                                        Remember me
+                                    </Label>
+                                </div>
+
+                                {/* Login Button */}
+                                <Button
+                                    type="submit"
+                                    className="h-11 w-full bg-[#2A6CE7] font-semibold text-white shadow-sm transition-all hover:bg-[#1F5AC9]"
+                                >
+                                    Sign In
+
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Button>
+                            </form>
+
+                            {/* Bottom Text */}
+                            <div className="mt-6 border-t border-slate-200 pt-5 text-center dark:border-slate-800">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Authorized access only. If you don't have
+                                    an account, contact your administrator.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Mobile Footer */}
+                        <p className="mt-8 text-center text-xs text-slate-400 lg:hidden">
+                            © {new Date().getFullYear()} MOTOMETER Nepal
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    );
+}
