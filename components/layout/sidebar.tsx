@@ -94,7 +94,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
     return (
         <aside
-            className={`hidden h-screen shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-[#0F172A] lg:flex lg:flex-col ${collapsed ? "w-[76px]" : "w-[260px]"
+            className={`hidden h-full shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-[#0F172A] lg:flex lg:flex-col ${collapsed ? "w-[76px]" : "w-[260px]"
                 }`}
         >
             {/* Logo */}

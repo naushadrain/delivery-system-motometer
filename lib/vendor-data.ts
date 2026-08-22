@@ -107,7 +107,6 @@ export interface VendorProduct {
     stock: number;
     status: "Active" | "Low Stock" | "Out of Stock";
     createdDate: string;
-    createdAt?: string;
     totalSold: number;
     totalOrders: number;
     revenue: number;
@@ -177,13 +176,6 @@ export interface VendorOrder extends RawOrder {
     quantity: number;
     subtotal: number;
     amount: number;
-    /** UI aliases retained for presentation components. */
-    total: number;
-    paymentStatus: PaymentStatus;
-    deliveryStatus: DeliveryState;
-    address: string;
-    phone: string;
-    email: string;
 }
 
 const rawOrders: RawOrder[] = [
@@ -209,12 +201,6 @@ export const vendorOrders: VendorOrder[] = rawOrders.map((o) => {
         quantity,
         subtotal,
         amount,
-        total: amount,
-        paymentStatus: o.payment,
-        deliveryStatus: o.delivery,
-        address: o.customerAddress,
-        phone: o.customerPhone,
-        email: o.customerEmail,
     };
 });
 
@@ -230,7 +216,6 @@ export interface VendorCustomer {
     location: string;
     address: string;
     totalOrders: number;
-    orders?: number;
     completedOrders: number;
     cancelledOrders: number;
     totalSpent: number;
@@ -299,7 +284,6 @@ export interface VendorRider {
     vehicle: "Bike" | "Van";
     vehicleNumber: string;
     area: string;
-    currentArea?: string;
     status: "Available" | "On Delivery" | "Offline";
     deliveries: number;
     rating: number;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Clock, Navigation, Plus, UserCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,10 @@ export default function DeliveriesPage() {
                 title="Deliveries"
                 subtitle="Track every delivery from pickup to drop-off."
                 actions={
-                    <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                    <Button
+                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        render={<Link href="/deliveries/add" />}
+                    >
                         <Plus className="mr-2 h-4 w-4" />
                         Create Delivery
                     </Button>
@@ -139,7 +143,12 @@ export default function DeliveriesPage() {
                                         </td>
                                         <td className="hidden px-4 py-3 text-slate-500 sm:table-cell">{delivery.eta}</td>
                                         <td className="px-4 py-3 text-right">
-                                            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-[#2A6CE7]">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-7 px-2 text-xs text-[#2A6CE7]"
+                                                render={<Link href={`/deliveries/${delivery.id}`} />}
+                                            >
                                                 Track
                                             </Button>
                                         </td>

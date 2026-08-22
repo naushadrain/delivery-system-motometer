@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MoreHorizontal, ShoppingBag, UserCheck, UserX, Users } from "lucide-react";
+import Link from "next/link";
+import { Eye, ShoppingBag, UserCheck, UserX, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -115,8 +116,13 @@ export default function CustomersPage() {
                                             <StatusBadge status={customer.status} styles={customerStatusStyles} />
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                            <Button variant="ghost" size="icon">
-                                                <MoreHorizontal className="h-4 w-4" />
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`View ${customer.name}`}
+                                                render={<Link href={`/customers/${customer.id}`} />}
+                                            >
+                                                <Eye className="h-4 w-4" />
                                             </Button>
                                         </td>
                                     </tr>

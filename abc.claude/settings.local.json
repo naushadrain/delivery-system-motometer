@@ -1,0 +1,9 @@
+{
+    "env": {
+        "ANTHROPIC_AUTH_TOKEN": "sk-NoKQ82t7E3VKVrdjXxBhEPm8L3Pczpw5kr897dVD4nhmWKw8",
+        "ANTHROPIC_BASE_URL": "https://agentrouter.org",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-opus-5"
+    }
+}

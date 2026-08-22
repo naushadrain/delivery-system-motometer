@@ -1,23 +1,59 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, EyeOff, Lock, Mail, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+
+const ROLE_REDIRECTS: Record<string, string> = {
+    SUPER_ADMIN: "/dashboard",
+    VENDOR: "/vendor/dashboard",
+    RIDER: "/vendor/dashboard",
+    CUSTOMER: "/vendor/dashboard",
+};
+
 export default function LoginPage() {
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
+        setIsSubmitting(true);
 
+        try {
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
+            });
 
+            const data = await res.json();
+
+            if (!res.ok) {
+                setError(data.message ?? "Unable to sign in.");
+                return;
+            }
+
+            localStorage.setItem("auth_token", data.token);
+            localStorage.setItem("auth_user", JSON.stringify(data.user));
+
+            router.push(ROLE_REDIRECTS[data.user.role] ?? "/dashboard");
+        } catch {
+            setError("Something went wrong. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -156,12 +192,7 @@ export default function LoginPage() {
                                             Password
                                         </Label>
 
-                                        <Link
-                                            href="/forgot-password"
-                                            className="text-sm font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
-                                        >
-                                            Forgot password?
-                                        </Link>
+                                        
                                     </div>
 
                                     <div className="relative">
@@ -206,8 +237,9 @@ export default function LoginPage() {
                                 </div>
 
                                 {/* Remember */}
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox id="remember" />
+                                <div className="flex  justify-between space-x-2">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox id="remember" />
 
                                     <Label
                                         htmlFor="remember"
@@ -215,23 +247,48 @@ export default function LoginPage() {
                                     >
                                         Remember me
                                     </Label>
+                                    </div>
+                                    <div>
+                                        <Link
+                                            href="/forgot-password"
+                                            className="text-sm font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
+                                        >
+                                            Forgot password?
+                                        </Link>
+                                    </div>
                                 </div>
+
+                                {/* Error */}
+                                {error && (
+                                    <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                                        {error}
+                                    </p>
+                                )}
 
                                 {/* Login Button */}
                                 <Button
                                     type="submit"
-                                    className="h-11 w-full bg-[#2A6CE7] font-semibold text-white shadow-sm transition-all hover:bg-[#1F5AC9]"
+                                    disabled={isSubmitting}
+                                    className="h-11 w-full bg-[#2A6CE7] font-semibold text-white shadow-sm transition-all hover:bg-[#1F5AC9] disabled:opacity-70"
                                 >
-                                    Sign In
-
-                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                    {isSubmitting ? (
+                                        <>
+                                            Signing in
+                                            <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                                        </>
+                                    ) : (
+                                        <>
+                                            Sign In
+                                            <ArrowRight className="ml-2 h-4 w-4" />
+                                        </>
+                                    )}
                                 </Button>
                             </form>
 
                             {/* Bottom Text */}
                             <div className="mt-6 border-t border-slate-200 pt-5 text-center dark:border-slate-800">
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Authorized access only. If you don't have
+                                    Authorized access only. If you dont have
                                     an account, contact your administrator.
                                 </p>
                             </div>

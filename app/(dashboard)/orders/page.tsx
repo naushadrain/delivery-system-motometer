@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Clock, MoreHorizontal, Plus, RefreshCw, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Clock, Eye, Plus, RefreshCw, ShoppingBag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +42,10 @@ export default function OrdersPage() {
                 title="Orders"
                 subtitle="View and manage every order placed across the platform."
                 actions={
-                    <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                    <Button
+                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        render={<Link href="/orders/add" />}
+                    >
                         <Plus className="mr-2 h-4 w-4" />
                         Create Order
                     </Button>
@@ -127,8 +131,13 @@ export default function OrdersPage() {
                                         </td>
                                         <td className="hidden px-4 py-3 text-slate-500 lg:table-cell">{order.date}</td>
                                         <td className="px-4 py-3 text-right">
-                                            <Button variant="ghost" size="icon">
-                                                <MoreHorizontal className="h-4 w-4" />
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`View ${order.id}`}
+                                                render={<Link href={`/orders/${order.id}`} />}
+                                            >
+                                                <Eye className="h-4 w-4" />
                                             </Button>
                                         </td>
                                     </tr>

@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
-
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetDescription,
-} from "@/components/ui/sheet";
+import { LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
@@ -41,14 +33,24 @@ export function VendorMobileSidebar({
     };
 
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent
+        <div
+            className={`fixed inset-0 z-50 lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+            aria-hidden={!open}
+        >
+            <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => onOpenChange(false)}
+                className={`absolute inset-0 bg-slate-950/40 transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
+            />
+
+            <aside
                 id="vendor-mobile-navigation"
-                side="left"
-                className="w-[280px] p-0 sm:max-w-[280px]"
+                aria-label="Vendor navigation"
+                className={`absolute inset-y-0 left-0 flex w-[280px] flex-col bg-white shadow-2xl transition-transform duration-200 dark:bg-[#0F172A] ${open ? "translate-x-0" : "-translate-x-full"}`}
             >
-                <SheetHeader className="border-b border-slate-200 dark:border-slate-800">
-                    <SheetTitle className="flex items-center gap-2">
+                <div className="relative border-b border-slate-200 p-4 dark:border-slate-800">
+                    <div className="flex items-center gap-2">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#123A9C] via-[#2A6CE7] to-[#26D9F0]">
                             <span className="text-base font-black text-white">M</span>
                         </span>
@@ -60,11 +62,16 @@ export function VendorMobileSidebar({
                                 Vendor Portal
                             </span>
                         </span>
-                    </SheetTitle>
-                    <SheetDescription className="sr-only">
-                        Vendor portal navigation
-                    </SheetDescription>
-                </SheetHeader>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => onOpenChange(false)}
+                        className="absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        aria-label="Close menu"
+                    >
+                        <X className="size-4" />
+                    </button>
+                </div>
 
                 <div className="flex-1 overflow-y-auto px-3 pb-4">
                     {vendorNavGroups.map((group, groupIndex) => (
@@ -132,7 +139,7 @@ export function VendorMobileSidebar({
                         onConfirm={handleLogout}
                     />
                 </div>
-            </SheetContent>
-        </Sheet>
+            </aside>
+        </div>
     );
 }

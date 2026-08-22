@@ -253,3 +253,86 @@ export const deliveryPerformance = [
     { label: "Failed Deliveries", value: 1.8, suffix: "%", color: "bg-red-500" },
     { label: "Customer Satisfaction", value: 94, display: "4.7 / 5", color: "bg-cyan-500" },
 ];
+
+// ---------------------------------------------------------------------------
+// Lookups
+//
+// Finders used by the detail ([id]) pages. Each returns `undefined` when
+// nothing matches so the page can call `notFound()`.
+// ---------------------------------------------------------------------------
+
+export const getVendorById = (id: string) => vendors.find((v) => v.id === id);
+export const getRiderById = (id: string) => riders.find((r) => r.id === id);
+export const getVehicleById = (id: string) => vehicles.find((v) => v.id === id);
+export const getProductById = (id: string) => products.find((p) => p.id === id);
+export const getOrderById = (id: string) => orders.find((o) => o.id === id);
+export const getDeliveryById = (id: string) =>
+    deliveries.find((d) => d.id === id);
+export const getCustomerById = (id: string) =>
+    customers.find((c) => c.id === id);
+
+/** By display name — the mock rows reference each other by name, not id. */
+export const getVendorByName = (name: string) =>
+    vendors.find((v) => v.name === name);
+export const getRiderByName = (name: string) =>
+    riders.find((r) => r.name === name);
+export const getCustomerByName = (name: string) =>
+    customers.find((c) => c.name === name);
+export const getVehicleByRider = (rider: string) =>
+    vehicles.find((v) => v.assignedRider === rider);
+
+export const getProductsByVendor = (vendor: string) =>
+    products.filter((p) => p.vendor === vendor);
+export const getOrdersByVendor = (vendor: string) =>
+    orders.filter((o) => o.vendor === vendor);
+export const getOrdersByCustomer = (customer: string) =>
+    orders.filter((o) => o.customer === customer);
+export const getDeliveriesByVendor = (vendor: string) =>
+    deliveries.filter((d) => d.vendor === vendor);
+export const getDeliveriesByRider = (rider: string) =>
+    deliveries.filter((d) => d.rider === rider);
+export const getDeliveriesByCustomer = (customer: string) =>
+    deliveries.filter((d) => d.customer === customer);
+export const getDeliveryByOrder = (order: Order) =>
+    deliveries.find(
+        (d) => d.vendor === order.vendor && d.customer === order.customer
+    );
+
+/** "Rajesh Shrestha" -> "RS", for the avatar chips. */
+export const initialsOf = (name: string) =>
+    name
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? "")
+        .join("");
+
+/**
+ * Detail-page hrefs resolved from a display name, since the mock rows
+ * cross-reference each other by name. `undefined` when there's no such record.
+ */
+export const vendorHref = (name: string) => {
+    const vendor = getVendorByName(name);
+    return vendor ? `/vendors/${vendor.id}` : undefined;
+};
+
+export const riderHref = (name: string) => {
+    const rider = getRiderByName(name);
+    return rider ? `/riders/${rider.id}` : undefined;
+};
+
+export const customerHref = (name: string) => {
+    const customer = getCustomerByName(name);
+    return customer ? `/customers/${customer.id}` : undefined;
+};
+
+export const vehicleHref = (number: string) => {
+    const vehicle = vehicles.find((v) => v.number === number);
+    return vehicle ? `/vehicles/${vehicle.id}` : undefined;
+};
+
+/** The order a delivery was raised for (matched on vendor + customer). */
+export const getOrderByDelivery = (delivery: Delivery) =>
+    orders.find(
+        (o) => o.vendor === delivery.vendor && o.customer === delivery.customer
+    );

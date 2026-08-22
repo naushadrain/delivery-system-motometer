@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MoreHorizontal, Plus, Package, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import Link from "next/link";
+import { Eye, Plus, Package, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +42,10 @@ export default function ProductsPage() {
                 title="Products"
                 subtitle="Browse the product catalog across all vendors."
                 actions={
-                    <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                    <Button
+                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        render={<Link href="/products/add" />}
+                    >
                         <Plus className="mr-2 h-4 w-4" />
                         Add Product
                     </Button>
@@ -121,8 +125,13 @@ export default function ProductsPage() {
                                             <StatusBadge status={product.status} styles={productStatusStyles} />
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                            <Button variant="ghost" size="icon">
-                                                <MoreHorizontal className="h-4 w-4" />
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`View ${product.name}`}
+                                                render={<Link href={`/products/${product.id}`} />}
+                                            >
+                                                <Eye className="h-4 w-4" />
                                             </Button>
                                         </td>
                                     </tr>

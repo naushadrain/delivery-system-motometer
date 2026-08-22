@@ -15,7 +15,7 @@ export function DashboardShell({
     const [collapsed, setCollapsed] = useState(false);
 
     return (
-        <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-[#0B1220]">
+        <div className="fixed inset-0 flex overflow-hidden bg-slate-50 dark:bg-[#0B1220]">
 
             {/* Desktop Sidebar */}
             <Sidebar
@@ -32,7 +32,7 @@ export function DashboardShell({
                     }}
                 />
 
-                <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+                <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                     {children}
                 </main>
 
