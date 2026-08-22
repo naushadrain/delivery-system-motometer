@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FileText, MapPin, ShieldCheck, Store, User } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Copy, Eye, EyeOff, FileText, KeyRound, MapPin, RefreshCw, ShieldCheck, Store, User } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -13,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 import {
     Field,
     FieldGrid,
@@ -28,6 +31,9 @@ import {
     textareaClass,
 } from "@/components/dashboard/form";
 import { kathmanduAreas } from "@/lib/mock-data";
+import { authFetch } from "@/lib/auth-client";
+import { useRequireRole } from "@/lib/use-require-role";
+import { generatePassword } from "@/lib/generate-password";
 
 const storeCategories = [
     "Groceries",
@@ -42,24 +48,136 @@ const storeCategories = [
 
 const statusOptions = ["Active", "Pending", "Suspended"];
 
+// Maps this form's field names to the ones /api/vendors expects, so errors
+// coming back from the API can be shown under the right field.
+const SERVER_FIELD_TO_LOCAL_ID: Record<string, string> = {
+    name: "owner-name",
+    ownerName: "owner-name",
+    email: "email",
+    password: "password",
+    businessName: "vendor-name",
+    storeName: "vendor-name",
+    phone: "phone",
+    address: "full-address",
+    storeAddress: "full-address",
+    city: "city",
+    district: "area",
+    panVatNumber: "pan",
+    businessRegistrationNo: "registration",
+    openingTime: "opening-time",
+    closingTime: "closing-time",
+    logo: "logo",
+    registrationDocument: "license",
+    status: "status",
+};
+
 export default function AddVendorPage() {
+    const router = useRouter();
+    const { checked } = useRequireRole(["SUPER_ADMIN"]);
+
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [licenseFile, setLicenseFile] = useState<File | null>(null);
+    const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
-    useEffect(() => {
-        return () => {
-            if (timer.current) clearTimeout(timer.current);
-        };
-    }, []);
-
-    function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        // UI only — stands in for the create-vendor mutation so the button's
-        // loading state is visible. Replace with the real call.
-        setIsSubmitting(true);
-        timer.current = setTimeout(() => setIsSubmitting(false), 1200);
+    function handleGeneratePassword() {
+        const generated = generatePassword();
+        setPassword(generated);
+        setShowPassword(true);
     }
+
+    async function handleCopyPassword() {
+        if (!password) return;
+        try {
+            await navigator.clipboard.writeText(password);
+            toast.add({ title: "Password copied", type: "success" });
+        } catch {
+            toast.add({
+                title: "Could not copy password",
+                description: "Copy it manually instead.",
+                type: "error",
+            });
+        }
+    }
+
+    function errorFor(localId: string) {
+        const serverKey = Object.entries(SERVER_FIELD_TO_LOCAL_ID).find(
+            ([, id]) => id === localId
+        )?.[0];
+        return serverKey ? fieldErrors[serverKey]?.[0] : undefined;
+    }
+
+    async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setFieldErrors({});
+
+        const raw = new FormData(event.currentTarget);
+        const get = (key: string) => (raw.get(key) as string | null)?.trim() ?? "";
+
+        const vendorName = get("name");
+        const ownerName = get("owner");
+        const combinedAddress = [get("street"), get("landmark"), get("address")]
+            .filter(Boolean)
+            .join(", ");
+
+        const payload = new FormData();
+        payload.set("name", ownerName);
+        payload.set("email", get("email"));
+        payload.set("password", password);
+        payload.set("businessName", vendorName);
+        payload.set("storeName", vendorName);
+        payload.set("ownerName", ownerName);
+        payload.set("phone", get("phone").replace(/[^\d+]/g, ""));
+        payload.set("address", combinedAddress || get("address"));
+        payload.set("storeAddress", combinedAddress || get("address"));
+        payload.set("city", get("city"));
+        payload.set("district", get("location"));
+        if (get("pan")) payload.set("panVatNumber", get("pan"));
+        if (get("registrationNumber")) payload.set("businessRegistrationNo", get("registrationNumber"));
+        if (get("openingTime")) payload.set("openingTime", get("openingTime"));
+        if (get("closingTime")) payload.set("closingTime", get("closingTime"));
+        if (get("status")) payload.set("status", get("status").toUpperCase());
+
+        if (logoFile) payload.set("logo", logoFile);
+        if (licenseFile) payload.set("registrationDocument", licenseFile);
+
+        setIsSubmitting(true);
+
+        try {
+            const res = await authFetch("/api/vendors", { method: "POST", body: payload });
+            const data = await res.json();
+
+            if (!res.ok) {
+                if (data.errors) setFieldErrors(data.errors);
+                toast.add({
+                    title: "Could not create vendor",
+                    description: data.message ?? "Please check the form and try again.",
+                    type: "error",
+                });
+                return;
+            }
+
+            toast.add({
+                title: "Vendor created",
+                description: `${data.vendor.businessName} has been added.`,
+                type: "success",
+            });
+
+            router.push("/vendors");
+        } catch {
+            toast.add({
+                title: "Something went wrong",
+                description: "Please try again in a moment.",
+                type: "error",
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    if (!checked) return null;
 
     return (
         <div className="w-full space-y-6">
@@ -81,13 +199,14 @@ export default function AddVendorPage() {
                     icon={Store}
                 >
                     <FieldGrid>
-                        <Field id="vendor-name" label="Vendor Name" required>
+                        <Field id="vendor-name" label="Vendor Name" required error={errorFor("vendor-name")}>
                             <Input
                                 id="vendor-name"
                                 name="name"
                                 placeholder="e.g. Kathmandu Mart"
                                 required
                                 disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("vendor-name"))}
                                 className={inputClass}
                             />
                         </Field>
@@ -134,40 +253,27 @@ export default function AddVendorPage() {
                     icon={User}
                 >
                     <FieldGrid>
-                        <Field id="owner-name" label="Owner Full Name" required>
+                        <Field id="owner-name" label="Owner Full Name" required error={errorFor("owner-name")}>
                             <Input
                                 id="owner-name"
                                 name="owner"
                                 placeholder="e.g. Rajesh Shrestha"
                                 required
                                 disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("owner-name"))}
                                 className={inputClass}
                             />
                         </Field>
 
-                        <Field id="phone" label="Phone Number" required>
+                        <Field id="phone" label="Phone Number" required error={errorFor("phone")}>
                             <Input
                                 id="phone"
                                 name="phone"
                                 type="tel"
-                                placeholder="+977 98XX XXXXX"
+                                placeholder="98XXXXXXXX"
                                 required
                                 disabled={isSubmitting}
-                                className={inputClass}
-                            />
-                        </Field>
-
-                        <Field
-                            id="email"
-                            label="Email Address"
-                            hint="Used for order summaries and payout statements."
-                        >
-                            <Input
-                                id="email"
-                                name="email"
-                                type="email"
-                                placeholder="owner@store.com"
-                                disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("phone"))}
                                 className={inputClass}
                             />
                         </Field>
@@ -190,12 +296,91 @@ export default function AddVendorPage() {
                 </FormSection>
 
                 <FormSection
+                    title="Account Access"
+                    description="Login credentials this vendor will use to sign in to their portal."
+                    icon={KeyRound}
+                >
+                    <FieldGrid>
+                        <Field id="email" label="Email Address" required error={errorFor("email")}>
+                            <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                placeholder="owner@store.com"
+                                required
+                                disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("email"))}
+                                className={inputClass}
+                            />
+                        </Field>
+
+                        <Field
+                            id="password"
+                            label="Password"
+                            required
+                            hint="At least 8 characters. Share this with the vendor securely."
+                            error={errorFor("password")}
+                        >
+                            <div className="flex gap-1.5">
+                                <div className="relative flex-1">
+                                    <Input
+                                        id="password"
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="Temporary password"
+                                        required
+                                        minLength={8}
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        disabled={isSubmitting}
+                                        aria-invalid={Boolean(errorFor("password"))}
+                                        className={`${inputClass} pr-9`}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((prev) => !prev)}
+                                        disabled={isSubmitting}
+                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-white"
+                                    >
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={isSubmitting}
+                                    onClick={handleGeneratePassword}
+                                    className="h-10 shrink-0 border-slate-200 px-3 dark:border-slate-700"
+                                >
+                                    <RefreshCw className="h-4 w-4" />
+                                    Generate
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    disabled={isSubmitting || !password}
+                                    onClick={handleCopyPassword}
+                                    aria-label="Copy password"
+                                    className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-700"
+                                >
+                                    <Copy className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </Field>
+                    </FieldGrid>
+                </FormSection>
+
+                <FormSection
                     title="Store Location"
                     description="Used for rider assignment and delivery area filters."
                     icon={MapPin}
                 >
                     <FieldGrid>
-                        <Field id="area" label="Delivery Area" required>
+                        <Field id="area" label="Delivery Area / District" required error={errorFor("area")}>
                             <Select name="location" disabled={isSubmitting}>
                                 <SelectTrigger id="area" className={selectTriggerClass}>
                                     <SelectValue placeholder="Select an area" />
@@ -211,12 +396,14 @@ export default function AddVendorPage() {
                             </Select>
                         </Field>
 
-                        <Field id="city" label="City">
+                        <Field id="city" label="City" required error={errorFor("city")}>
                             <Input
                                 id="city"
                                 name="city"
                                 defaultValue="Kathmandu"
+                                required
                                 disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("city"))}
                                 className={inputClass}
                             />
                         </Field>
@@ -246,12 +433,14 @@ export default function AddVendorPage() {
                             label="Full Address"
                             className={fullSpan}
                             hint="Include the ward number and any directions that help riders find the door."
+                            error={errorFor("full-address")}
                         >
                             <Textarea
                                 id="full-address"
                                 name="address"
                                 placeholder="House / building number, ward, street and any directions for riders."
                                 disabled={isSubmitting}
+                                aria-invalid={Boolean(errorFor("full-address"))}
                                 className={textareaClass}
                             />
                         </Field>
@@ -264,7 +453,7 @@ export default function AddVendorPage() {
                     icon={FileText}
                 >
                     <FieldGrid>
-                        <Field id="pan" label="PAN / VAT Number">
+                        <Field id="pan" label="PAN / VAT Number" error={errorFor("pan")}>
                             <Input
                                 id="pan"
                                 name="pan"
@@ -274,7 +463,7 @@ export default function AddVendorPage() {
                             />
                         </Field>
 
-                        <Field id="registration" label="Business Registration Number">
+                        <Field id="registration" label="Business Registration Number" error={errorFor("registration")}>
                             <Input
                                 id="registration"
                                 name="registrationNumber"
@@ -284,26 +473,28 @@ export default function AddVendorPage() {
                             />
                         </Field>
 
-                        <Field id="logo" label="Store Logo" className="xl:col-start-1">
+                        <Field id="logo" label="Store Logo" className="xl:col-start-1" error={errorFor("logo")}>
                             <FileUpload
                                 id="logo"
-                                name="logo"
-                                accept="image/*"
-                                formats="PNG or JPG, square"
+                                accept="image/png,image/jpeg,image/webp"
+                                formats="PNG, JPEG or WEBP"
                                 maxSize="2 MB"
                                 preview
                                 disabled={isSubmitting}
+                                file={logoFile}
+                                onFileChange={setLogoFile}
                             />
                         </Field>
 
-                        <Field id="license" label="Business License">
+                        <Field id="license" label="Business License" error={errorFor("license")}>
                             <FileUpload
                                 id="license"
-                                name="license"
-                                accept=".pdf,image/*"
+                                accept=".pdf,image/png,image/jpeg,image/webp"
                                 formats="PDF, PNG or JPG"
                                 maxSize="5 MB"
                                 disabled={isSubmitting}
+                                file={licenseFile}
+                                onFileChange={setLicenseFile}
                             />
                         </Field>
                     </FieldGrid>
@@ -311,14 +502,14 @@ export default function AddVendorPage() {
 
                 <FormSection
                     title="Account & Availability"
-                    description="Commission, store hours and what this vendor can do."
+                    description="Store hours and initial account status."
                     icon={ShieldCheck}
                 >
                     <FieldGrid>
-                        <Field id="status" label="Account Status" required>
+                        <Field id="status" label="Account Status" required error={errorFor("status")}>
                             <Select
                                 name="status"
-                                defaultValue="Pending"
+                                defaultValue="Active"
                                 disabled={isSubmitting}
                             >
                                 <SelectTrigger id="status" className={selectTriggerClass}>
@@ -335,31 +526,7 @@ export default function AddVendorPage() {
                             </Select>
                         </Field>
 
-                        <Field
-                            id="commission"
-                            label="Commission Rate"
-                            hint="Platform cut applied to each completed order."
-                        >
-                            <div className="relative">
-                                <Input
-                                    id="commission"
-                                    name="commission"
-                                    type="number"
-                                    min={0}
-                                    max={100}
-                                    step={0.5}
-                                    defaultValue="10"
-                                    disabled={isSubmitting}
-                                    className={`${inputClass} pr-9 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
-                                />
-
-                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400 dark:text-slate-500">
-                                    %
-                                </span>
-                            </div>
-                        </Field>
-
-                        <Field id="opening-time" label="Opening Time">
+                        <Field id="opening-time" label="Opening Time" error={errorFor("opening-time")}>
                             <Input
                                 id="opening-time"
                                 name="openingTime"
@@ -370,7 +537,7 @@ export default function AddVendorPage() {
                             />
                         </Field>
 
-                        <Field id="closing-time" label="Closing Time">
+                        <Field id="closing-time" label="Closing Time" error={errorFor("closing-time")}>
                             <Input
                                 id="closing-time"
                                 name="closingTime"
@@ -413,7 +580,6 @@ export default function AddVendorPage() {
                 <FormActions
                     note="Fields marked * are required."
                     cancelHref="/vendors"
-                    draftLabel="Save as Draft"
                     submitLabel="Create Vendor"
                     submitLoadingLabel="Creating…"
                     loading={isSubmitting}

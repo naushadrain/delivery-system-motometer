@@ -40,6 +40,9 @@ const unassignedVehicles = vehicles.filter(
 
 export default function AddRiderPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [licenseDocument, setLicenseDocument] = useState<File | null>(null);
+    const [citizenship, setCitizenship] = useState<File | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
@@ -121,12 +124,13 @@ export default function AddRiderPage() {
                         >
                             <FileUpload
                                 id="photo"
-                                name="photo"
                                 accept="image/*"
                                 formats="PNG or JPG, square"
                                 maxSize="2 MB"
                                 preview
                                 disabled={isSubmitting}
+                                file={photo}
+                                onFileChange={setPhoto}
                             />
                         </Field>
                     </FieldGrid>
@@ -341,22 +345,24 @@ export default function AddRiderPage() {
                         >
                             <FileUpload
                                 id="license-document"
-                                name="licenseDocument"
                                 accept=".pdf,image/*"
                                 formats="PDF, PNG or JPG"
                                 maxSize="5 MB"
                                 disabled={isSubmitting}
+                                file={licenseDocument}
+                                onFileChange={setLicenseDocument}
                             />
                         </Field>
 
                         <Field id="citizenship" label="Citizenship / ID Document">
                             <FileUpload
                                 id="citizenship"
-                                name="citizenship"
                                 accept=".pdf,image/*"
                                 formats="PDF, PNG or JPG"
                                 maxSize="5 MB"
                                 disabled={isSubmitting}
+                                file={citizenship}
+                                onFileChange={setCitizenship}
                             />
                         </Field>
                     </FieldGrid>

@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
 import { vendorNavGroups } from "@/components/vendor/vendor-nav";
 import { vendorProfile } from "@/lib/vendor-data";
+import { clearStoredAuth } from "@/lib/auth-client";
 
 interface VendorMobileSidebarProps {
     open: boolean;
@@ -22,7 +23,13 @@ export function VendorMobileSidebar({
     const pathname = usePathname();
     const router = useRouter();
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } catch {
+            // best-effort — still clear local state below
+        }
+        clearStoredAuth();
         toast.add({
             title: "Logged out",
             description: "You have been signed out of your vendor account.",

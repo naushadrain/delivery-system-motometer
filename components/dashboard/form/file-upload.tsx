@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, UploadCloud, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -13,23 +13,26 @@ function formatSize(bytes: number) {
 }
 
 /**
- * Drop zone around a real `<input type="file">` — the input keeps its `name`
- * and `accept`, so form behaviour is unchanged; only the chrome is ours.
+ * Drop zone around a real `<input type="file">`. Fully controlled — the
+ * chosen file lives in the parent's state (`file` / `onFileChange`), not
+ * inside this component, so both click-to-browse and drag-and-drop go
+ * through the same `onFileChange` call instead of relying on assigning a
+ * dropped `FileList` onto the native input (unreliable across browsers).
  *
  * Shows an upload prompt when empty, then the filename, size and (for images,
  * with `preview`) a thumbnail once a file is chosen.
  */
 export function FileUpload({
     id,
-    name,
     accept,
     formats,
     maxSize,
     preview = false,
     disabled = false,
+    file,
+    onFileChange,
 }: {
     id: string;
-    name: string;
     accept?: string;
     /** Supported formats, e.g. "PNG or JPG". */
     formats: string;
@@ -38,23 +41,40 @@ export function FileUpload({
     /** Render an image thumbnail once a file is picked. */
     preview?: boolean;
     disabled?: boolean;
+    file: File | null;
+    onFileChange: (file: File | null) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [file, setFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [dragging, setDragging] = useState(false);
 
+    const previewUrl = useMemo(() => {
+        if (!preview || !file || !file.type.startsWith("image/")) return null;
+        return URL.createObjectURL(file);
+    }, [file, preview]);
+
     useEffect(() => {
-        if (!preview || !file || !file.type.startsWith("image/")) {
-            setPreviewUrl(null);
-            return;
+        return () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+        };
+    }, [previewUrl]);
+
+    // Without this, a drop that lands a pixel outside the dropzone (very easy
+    // mid-drag) falls through to the browser's default behaviour: it
+    // navigates the whole tab to render the dropped file, which looks like
+    // the app crashing to a blank page and the file never reaches React.
+    useEffect(() => {
+        function blockNativeFileOpen(event: DragEvent) {
+            event.preventDefault();
         }
 
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
+        window.addEventListener("dragover", blockNativeFileOpen);
+        window.addEventListener("drop", blockNativeFileOpen);
 
-        return () => URL.revokeObjectURL(url);
-    }, [file, preview]);
+        return () => {
+            window.removeEventListener("dragover", blockNativeFileOpen);
+            window.removeEventListener("drop", blockNativeFileOpen);
+        };
+    }, []);
 
     function handleDrop(event: React.DragEvent<HTMLDivElement>) {
         event.preventDefault();
@@ -65,14 +85,12 @@ export function FileUpload({
         const dropped = event.dataTransfer.files;
         if (dropped.length === 0) return;
 
-        // Hand the drop to the native input so it stays the source of truth.
-        if (inputRef.current) inputRef.current.files = dropped;
-        setFile(dropped[0]);
+        onFileChange(dropped[0]);
     }
 
     function clear() {
         if (inputRef.current) inputRef.current.value = "";
-        setFile(null);
+        onFileChange(null);
     }
 
     return (
@@ -96,12 +114,11 @@ export function FileUpload({
             <input
                 ref={inputRef}
                 id={id}
-                name={name}
                 type="file"
                 accept={accept}
                 disabled={disabled}
                 className="sr-only"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
             />
 
             {file ? (

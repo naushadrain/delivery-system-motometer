@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Eye, Plus, Package, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import { Eye, Loader2, Plus, Package, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,18 +10,77 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ListToolbar } from "@/components/dashboard/list-toolbar";
 import { StatusBadge, productStatusStyles } from "@/components/dashboard/status-badge";
-import { products } from "@/lib/mock-data";
+import { authFetch } from "@/lib/auth-client";
+import { useRequireRole } from "@/lib/use-require-role";
 
-const categoryOptions = Array.from(new Set(products.map((p) => p.category)));
+type ApiProductStatus = "ACTIVE" | "LOW_STOCK" | "OUT_OF_STOCK";
+
+type ApiProduct = {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    stock: number;
+    status: ApiProductStatus;
+    vendor: { id: string; businessName: string; city: string; district: string };
+};
+
+const statusLabels: Record<ApiProductStatus, string> = {
+    ACTIVE: "Active",
+    LOW_STOCK: "Low Stock",
+    OUT_OF_STOCK: "Out of Stock",
+};
 
 export default function ProductsPage() {
+    const { checked } = useRequireRole(["SUPER_ADMIN"]);
+
+    const [products, setProducts] = useState<ApiProduct[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
 
+    useEffect(() => {
+        if (!checked) return;
+
+        let cancelled = false;
+
+        (async () => {
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const res = await authFetch("/api/products");
+                const data = await res.json();
+
+                if (!res.ok) {
+                    if (!cancelled) setError(data.message ?? "Unable to load products.");
+                    return;
+                }
+
+                if (!cancelled) setProducts(data.products);
+            } catch {
+                if (!cancelled) setError("Unable to load products. Please try again.");
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [checked]);
+
+    const categoryOptions = useMemo(
+        () => Array.from(new Set(products.map((p) => p.category))),
+        [products],
+    );
+
     const total = products.length;
-    const active = products.filter((p) => p.status === "Active").length;
-    const lowStock = products.filter((p) => p.status === "Low Stock").length;
-    const outOfStock = products.filter((p) => p.status === "Out of Stock").length;
+    const active = products.filter((p) => p.status === "ACTIVE").length;
+    const lowStock = products.filter((p) => p.status === "LOW_STOCK").length;
+    const outOfStock = products.filter((p) => p.status === "OUT_OF_STOCK").length;
 
     const filtered = useMemo(() => {
         return products
@@ -29,11 +88,11 @@ export default function ProductsPage() {
             .filter((p) =>
                 search.trim() === ""
                     ? true
-                    : `${p.name} ${p.vendor}`
-                          .toLowerCase()
-                          .includes(search.toLowerCase())
+                    : `${p.name} ${p.vendor.businessName}`.toLowerCase().includes(search.toLowerCase())
             );
-    }, [search, category]);
+    }, [search, category, products]);
+
+    if (!checked) return null;
 
     return (
         <div className="space-y-6">
@@ -114,30 +173,50 @@ export default function ProductsPage() {
                             </thead>
 
                             <tbody>
-                                {filtered.map((product) => (
-                                    <tr key={product.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
-                                        <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{product.name}</td>
-                                        <td className="hidden px-4 py-3 text-slate-600 dark:text-slate-300 md:table-cell">{product.vendor}</td>
-                                        <td className="hidden px-4 py-3 text-slate-500 lg:table-cell">{product.category}</td>
-                                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{product.price}</td>
-                                        <td className="hidden px-4 py-3 text-slate-600 dark:text-slate-300 sm:table-cell">{product.stock}</td>
-                                        <td className="px-4 py-3">
-                                            <StatusBadge status={product.status} styles={productStatusStyles} />
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label={`View ${product.name}`}
-                                                render={<Link href={`/products/${product.id}`} />}
-                                            >
-                                                <Eye className="h-4 w-4" />
-                                            </Button>
+                                {isLoading && (
+                                    <tr>
+                                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-400">
+                                            <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                                         </td>
                                     </tr>
-                                ))}
+                                )}
 
-                                {filtered.length === 0 && (
+                                {!isLoading && error && (
+                                    <tr>
+                                        <td colSpan={7} className="px-4 py-8 text-center text-sm text-red-500">
+                                            {error}
+                                        </td>
+                                    </tr>
+                                )}
+
+                                {!isLoading &&
+                                    !error &&
+                                    filtered.map((product) => (
+                                        <tr key={product.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
+                                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{product.name}</td>
+                                            <td className="hidden px-4 py-3 text-slate-600 dark:text-slate-300 md:table-cell">
+                                                {product.vendor.businessName}
+                                            </td>
+                                            <td className="hidden px-4 py-3 text-slate-500 lg:table-cell">{product.category}</td>
+                                            <td className="px-4 py-3 text-slate-600 dark:text-slate-300">Rs. {product.price}</td>
+                                            <td className="hidden px-4 py-3 text-slate-600 dark:text-slate-300 sm:table-cell">{product.stock}</td>
+                                            <td className="px-4 py-3">
+                                                <StatusBadge status={statusLabels[product.status]} styles={productStatusStyles} />
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    aria-label={`View ${product.name}`}
+                                                    render={<Link href={`/products/${product.id}`} />}
+                                                >
+                                                    <Eye className="h-4 w-4" />
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                {!isLoading && !error && filtered.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-400">
                                             No products match your filters.

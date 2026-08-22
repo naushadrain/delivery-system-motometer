@@ -1,96 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import {
-    LayoutDashboard,
-    Store,
-    Bike,
-    Truck,
-    Package,
-    ShoppingCart,
-    MapPin,
-    Users,
-    Bell,
-    BarChart3,
-    Settings,
-    ChevronLeft,
-    ChevronRight,
-    LogOut,
-} from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "@/components/ui/toast";
+import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
+import { menuItems, managementItems } from "@/components/layout/nav-items";
+import { clearStoredAuth } from "@/lib/auth-client";
 
 interface SidebarProps {
     collapsed: boolean;
     onToggle: () => void;
 }
 
-const menuItems = [
-    {
-        title: "Dashboard",
-        href: "/dashboard",
-        icon: LayoutDashboard,
-    },
-    {
-        title: "Vendors",
-        href: "/vendors",
-        icon: Store,
-    },
-    {
-        title: "Riders",
-        href: "/riders",
-        icon: Bike,
-    },
-    {
-        title: "Vehicles",
-        href: "/vehicles",
-        icon: Truck,
-    },
-    {
-        title: "Products",
-        href: "/products",
-        icon: Package,
-    },
-    {
-        title: "Orders",
-        href: "/orders",
-        icon: ShoppingCart,
-    },
-    {
-        title: "Deliveries",
-        href: "/deliveries",
-        icon: MapPin,
-    },
-    {
-        title: "Customers",
-        href: "/customers",
-        icon: Users,
-    },
-];
-
-const managementItems = [
-    {
-        title: "Notifications",
-        href: "/notifications",
-        icon: Bell,
-    },
-    {
-        title: "Reports",
-        href: "/reports",
-        icon: BarChart3,
-    },
-    {
-        title: "Settings",
-        href: "/settings",
-        icon: Settings,
-    },
-];
-
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     const pathname = usePathname();
+    const router = useRouter();
+
+    async function handleLogout() {
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } catch {
+            // best-effort — still clear local state below
+        }
+        clearStoredAuth();
+        toast.add({
+            title: "Logged out",
+            description: "You have been signed out.",
+            type: "success",
+        });
+        router.push("/login");
+    }
 
     return (
         <aside
@@ -239,17 +182,26 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     )}
                 </Button>
 
-                <Button
-                    variant="ghost"
-                    className={`mt-1 w-full text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 ${collapsed
-                            ? "justify-center"
-                            : "justify-start gap-3"
-                        }`}
-                >
-                    <LogOut className="h-4 w-4" />
+                <ConfirmationDialog
+                    trigger={
+                        <Button
+                            variant="ghost"
+                            className={`mt-1 w-full text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 ${collapsed
+                                    ? "justify-center"
+                                    : "justify-start gap-3"
+                                }`}
+                        >
+                            <LogOut className="h-4 w-4" />
 
-                    {!collapsed && <span>Logout</span>}
-                </Button>
+                            {!collapsed && <span>Logout</span>}
+                        </Button>
+                    }
+                    title="Log out?"
+                    description="You will be signed out of your MOTOMETER admin account."
+                    confirmLabel="Log out"
+                    variant="destructive"
+                    onConfirm={handleLogout}
+                />
             </div>
         </aside>
     );

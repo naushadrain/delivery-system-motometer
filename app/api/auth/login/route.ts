@@ -1,9 +1,33 @@
+import { NextResponse } from "next/server";
 import prisma from "@/lib/dbconnect";
 import { signAuthToken, verifyPassword } from "@/lib/auth";
+import { setAuthCookie } from "@/lib/auth-cookie";
 import type { RoleName } from "@/lib/roles";
 
 export const runtime = "nodejs";
 
+/**
+ * @swagger
+ * /api/auth/login:
+ *   post:
+ *     summary: Log in
+ *     description: Verifies credentials and returns a JWT bearer token.
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email: { type: string, format: email }
+ *               password: { type: string, format: password }
+ *     responses:
+ *       200: { description: Login successful, returns token + user }
+ *       400: { description: Missing email or password }
+ *       401: { description: Invalid email or password }
+ */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
 
@@ -32,8 +56,10 @@ export async function POST(request: Request) {
     role: user.role.name as RoleName,
   });
 
-  return Response.json({
+  const response = NextResponse.json({
     token,
     user: { id: user.id, name: user.name, email: user.email, role: user.role.name },
   });
+
+  return setAuthCookie(response, token);
 }

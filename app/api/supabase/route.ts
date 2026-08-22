@@ -23,6 +23,17 @@ function failure(message: string, status = 503) {
  * Runs a real round-trip query against the Supabase Postgres database via
  * Prisma, so "success" reflects an actual working connection, not just a
  * well-formed DATABASE_URL.
+ *
+ * @swagger
+ * /api/supabase:
+ *   get:
+ *     summary: Database connection health check
+ *     description: Runs SELECT 1 through Prisma against the Supabase Postgres database.
+ *     tags: [System]
+ *     responses:
+ *       200: { description: Connection succeeded }
+ *       500: { description: DATABASE_URL missing }
+ *       503: { description: Connection failed }
  */
 export async function GET() {
   if (!process.env.DATABASE_URL) {

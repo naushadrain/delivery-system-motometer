@@ -1,11 +1,43 @@
+import { NextResponse } from "next/server";
 import prisma from "@/lib/dbconnect";
 import { hashPassword, signAuthToken } from "@/lib/auth";
+import { setAuthCookie } from "@/lib/auth-cookie";
 import { isRoleName, type RoleName } from "@/lib/roles";
 
 export const runtime = "nodejs";
 
-const SELF_REGISTERABLE_ROLES: RoleName[] = ["VENDOR", "CUSTOMER"];
+// Vendors must go through /api/vendors/register, which also creates the
+// Vendor business profile. This endpoint only ever creates bare accounts.
+const SELF_REGISTERABLE_ROLES: RoleName[] = ["CUSTOMER"];
 
+/**
+ * @swagger
+ * /api/auth/register:
+ *   post:
+ *     summary: Register a customer account
+ *     description: >
+ *       Public self-registration for CUSTOMER accounts only. Vendors must
+ *       use /api/vendors/register instead, which also creates the Vendor
+ *       business profile.
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [name, email, password]
+ *             properties:
+ *               name: { type: string }
+ *               email: { type: string, format: email }
+ *               password: { type: string, format: password, minLength: 8 }
+ *               phone: { type: string }
+ *     responses:
+ *       201: { description: Account created, returns token + user }
+ *       400: { description: Missing/invalid fields }
+ *       403: { description: Requested role cannot self-register }
+ *       409: { description: An account with this email already exists }
+ */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
 
@@ -67,11 +99,13 @@ export async function POST(request: Request) {
     role: user.role.name as RoleName,
   });
 
-  return Response.json(
+  const response = NextResponse.json(
     {
       token,
       user: { id: user.id, name: user.name, email: user.email, role: user.role.name },
     },
     { status: 201 },
   );
+
+  return setAuthCookie(response, token);
 }

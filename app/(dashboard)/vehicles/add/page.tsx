@@ -43,6 +43,9 @@ const unassignedRiders = riders.filter(
 
 export default function AddVehiclePage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [bluebookCopy, setBluebookCopy] = useState<File | null>(null);
+    const [insuranceDocument, setInsuranceDocument] = useState<File | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
@@ -399,34 +402,37 @@ export default function AddVehiclePage() {
                         >
                             <FileUpload
                                 id="vehicle-photo"
-                                name="photo"
                                 accept="image/*"
                                 formats="PNG or JPG"
                                 maxSize="2 MB"
                                 preview
                                 disabled={isSubmitting}
+                                file={photo}
+                                onFileChange={setPhoto}
                             />
                         </Field>
 
                         <Field id="bluebook-copy" label="Bluebook Copy">
                             <FileUpload
                                 id="bluebook-copy"
-                                name="bluebookCopy"
                                 accept=".pdf,image/*"
                                 formats="PDF, PNG or JPG"
                                 maxSize="5 MB"
                                 disabled={isSubmitting}
+                                file={bluebookCopy}
+                                onFileChange={setBluebookCopy}
                             />
                         </Field>
 
                         <Field id="insurance-document" label="Insurance Document">
                             <FileUpload
                                 id="insurance-document"
-                                name="insuranceDocument"
                                 accept=".pdf,image/*"
                                 formats="PDF, PNG or JPG"
                                 maxSize="5 MB"
                                 disabled={isSubmitting}
+                                file={insuranceDocument}
+                                onFileChange={setInsuranceDocument}
                             />
                         </Field>
                     </FieldGrid>

@@ -48,16 +48,110 @@ model RolePermission {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  roleId    String
-  role      Role     @relation(fields: [roleId], references: [id])
-  phone     String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  password       String
+  roleId         String
+  role           Role     @relation(fields: [roleId], references: [id])
+  phone          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  vendor          Vendor?   @relation("VendorAccount")
+  createdVendors  Vendor[]  @relation("VendorCreatedBy")
+  createdProducts Product[] @relation("ProductCreatedBy")
 
   @@map("users")
+}
+
+enum VendorStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+model Vendor {
+  id                     String       @id @default(cuid())
+  userId                 String       @unique
+  user                   User         @relation("VendorAccount", fields: [userId], references: [id], onDelete: Cascade)
+  businessName           String
+  ownerName              String
+  phone                  String
+  address                String
+  city                   String
+  district               String
+  panVatNumber           String?
+  businessRegistrationNo String?
+  storeName              String
+  storeAddress           String
+  openingTime            String?
+  closingTime            String?
+  status                 VendorStatus     @default(PENDING)
+  logoUrl                String?
+  logoPublicId           String?
+  documents              VendorDocument[]
+  products               Product[]
+  createdById            String?
+  createdBy              User?        @relation("VendorCreatedBy", fields: [createdById], references: [id])
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  @@map("vendors")
+}
+
+model VendorDocument {
+  id        String   @id @default(cuid())
+  vendorId  String
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  type      String
+  url       String
+  publicId  String
+  createdAt DateTime @default(now())
+
+  @@map("vendor_documents")
+}
+
+enum ProductStatus {
+  ACTIVE
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+model Product {
+  id                    String        @id @default(cuid())
+  vendorId              String
+  vendor                Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name                  String
+  category              String
+  sku                   String?
+  brand                 String?
+  unit                  String        @default("Piece")
+  description           String?
+  price                 Int
+  discountPrice         Int?
+  taxRate               Float         @default(13)
+  stock                 Int           @default(0)
+  lowStockAlert         Int           @default(10)
+  minOrderQuantity      Int           @default(1)
+  maxOrderQuantity      Int           @default(10)
+  weightKg              Float?
+  prepTimeMinutes       Int           @default(15)
+  status                ProductStatus @default(ACTIVE)
+  imageUrl              String?
+  imagePublicId         String?
+  galleryImageUrl       String?
+  galleryImagePublicId  String?
+  publishToStorefront   Boolean       @default(true)
+  allowCashOnDelivery   Boolean       @default(true)
+  featureOnHome         Boolean       @default(false)
+  fragile               Boolean       @default(false)
+  createdById           String?
+  createdBy             User?         @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@map("products")
 }

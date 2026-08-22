@@ -29,6 +29,7 @@ export const vendorStatusStyles: StatusStyleMap = {
     Active: "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400",
     Pending: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
     Suspended: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+    Rejected: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
 };
 
 export const vehicleStatusStyles: StatusStyleMap = {

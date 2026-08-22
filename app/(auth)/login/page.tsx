@@ -288,8 +288,13 @@ export default function LoginPage() {
                             {/* Bottom Text */}
                             <div className="mt-6 border-t border-slate-200 pt-5 text-center dark:border-slate-800">
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Authorized access only. If you dont have
-                                    an account, contact your administrator.
+                                    Own a business? {" "}
+                                    <Link
+                                        href="/register"
+                                        className="font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
+                                    >
+                                        Register as a vendor
+                                    </Link>
                                 </p>
                             </div>
                         </div>
