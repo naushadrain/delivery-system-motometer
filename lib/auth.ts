@@ -5,11 +5,14 @@ import type { RoleName } from "@/lib/roles";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-if (!JWT_SECRET) {
-  throw new Error("Missing JWT_SECRET environment variable.");
+function getSecretKey() {
+  if (!JWT_SECRET) {
+    throw new Error("Missing JWT_SECRET environment variable.");
+  }
+
+  return new TextEncoder().encode(JWT_SECRET);
 }
 
-const secretKey = new TextEncoder().encode(JWT_SECRET);
 const TOKEN_TTL = "7d";
 
 export type AuthTokenPayload = {
@@ -32,11 +35,11 @@ export async function signAuthToken(payload: AuthTokenPayload) {
     .setSubject(payload.sub)
     .setIssuedAt()
     .setExpirationTime(TOKEN_TTL)
-    .sign(secretKey);
+    .sign(getSecretKey());
 }
 
 export async function verifyAuthToken(token: string): Promise<AuthTokenPayload> {
-  const { payload } = await jwtVerify(token, secretKey);
+  const { payload } = await jwtVerify(token, getSecretKey());
 
   return {
     sub: payload.sub as string,
