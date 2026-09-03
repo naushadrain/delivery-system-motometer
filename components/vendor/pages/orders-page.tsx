@@ -20,6 +20,7 @@ import {
     VendorStatus,
     type MetricItem,
 } from "@/components/vendor/ui";
+import { CreatedOrdersTable } from "@/components/vendor/orders/created-orders-table";
 
 // `orderStatusCounts` holds the current open workload; the lifetime totals are
 // placeholders until the orders API lands.
@@ -70,7 +71,7 @@ export function OrdersPage({
                             Export
                         </Button>
 
-                        <Button>
+                        <Button render={<Link href="/vendor/orders/create" />}>
                             <Plus />
                             Create Order
                         </Button>
@@ -83,6 +84,8 @@ export function OrdersPage({
                 columns="grid-cols-2 lg:grid-cols-5"
                 className="mb-6"
             />
+
+            <CreatedOrdersTable />
 
             <ListFilters
                 action="/vendor/orders"

@@ -79,16 +79,6 @@ export function ProductForm({ product }: { product?: VendorProduct }) {
                                 options={[...productCategories]}
                             />
                         </FormField>
-
-                        <FormField label="Status">
-                            <NativeSelect
-                                name="status"
-                                className="mt-2 h-9 w-full"
-                                defaultValue={product?.status ?? "Active"}
-                                options={["Active", "Low Stock", "Out of Stock"]}
-                            />
-                        </FormField>
-
                         <div className="md:col-span-2">
                             <FormField label="Description">
                                 <Textarea
@@ -100,7 +90,6 @@ export function ProductForm({ product }: { product?: VendorProduct }) {
                             </FormField>
                         </div>
 
-                        <TextField label="Product Image" name="image" type="file" />
                     </div>
 
                     <div className="mt-7 flex flex-wrap gap-2 border-t pt-6">
