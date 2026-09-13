@@ -41,20 +41,40 @@ export async function POST(request: Request) {
     return Response.json({ message: "email and password are required." }, { status: 400 });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: email.toLowerCase().trim() },
-    include: { role: true },
-  });
+  let user;
+  try {
+    user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      include: { role: true },
+    });
+  } catch (error) {
+    // Keep connection details out of the HTTP response; Vercel captures this
+    // log with the underlying Prisma/Postgres error for operators to inspect.
+    console.error("Login database lookup failed:", error);
+    return Response.json(
+      { message: "Login is temporarily unavailable. Please try again shortly." },
+      { status: 503 },
+    );
+  }
 
   if (!user || !user.isActive || !(await verifyPassword(password, user.password))) {
     return Response.json({ message: "Invalid email or password." }, { status: 401 });
   }
 
-  const token = await signAuthToken({
-    sub: user.id,
-    email: user.email,
-    role: user.role.name as RoleName,
-  });
+  let token: string;
+  try {
+    token = await signAuthToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role.name as RoleName,
+    });
+  } catch (error) {
+    console.error("Login token signing failed:", error);
+    return Response.json(
+      { message: "Login is temporarily unavailable. Please try again shortly." },
+      { status: 503 },
+    );
+  }
 
   const response = NextResponse.json({
     token,
