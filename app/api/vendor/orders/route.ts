@@ -85,6 +85,12 @@ export async function POST(request: Request) {
                 insert into vendor_order_items (id, order_id, product_reference, product_name, sku, unit_price, quantity, discount, line_total)
                 values (${randomUUID()}, ${id}, ${item.productId}, ${item.name}, ${item.sku}, ${Math.round(item.price)}, ${item.quantity}, ${Math.round(item.discount)}, ${Math.round(item.price * item.quantity - item.discount)})`;
         }
+        await tx.$executeRaw`
+            insert into vendor_notifications (id, vendor_id, category, title, description)
+            values (
+                ${randomUUID()}, ${vendor.id}, 'ORDERS', 'New order created',
+                ${`Order ${orderNumber} for Rs. ${total.toLocaleString("en-IN")} was created.`}
+            )`;
     });
 
     return Response.json({ order: { id, orderNumber, total } }, { status: 201 });
