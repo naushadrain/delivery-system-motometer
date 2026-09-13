@@ -28,6 +28,14 @@ const SUPER_ADMIN_PATHS = [
 const VENDOR_PORTAL_ROLES = ["VENDOR", "RIDER", "CUSTOMER"];
 
 function matchesProtectedPath(pathname: string) {
+  if (pathname === "/vendor/orders" || pathname.startsWith("/vendor/orders/")) {
+    return { roles: ["VENDOR"] };
+  }
+
+  if (pathname === "/vendor/products" || pathname.startsWith("/vendor/products/")) {
+    return { roles: ["VENDOR"] };
+  }
+
   if (pathname === "/vendor" || pathname.startsWith("/vendor/")) {
     return { roles: VENDOR_PORTAL_ROLES };
   }

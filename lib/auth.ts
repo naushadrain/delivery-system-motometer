@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/dbconnect";
 import type { RoleName } from "@/lib/roles";
+import { AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -54,6 +55,14 @@ export function getBearerToken(request: Request): string | null {
   return header.slice("Bearer ".length).trim() || null;
 }
 
+/** Same-origin browser requests may use the httpOnly session cookie instead of localStorage. */
+function getSessionCookieToken(request: Request): string | null {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return null;
+  const cookie = cookieHeader.split(";").map((value) => value.trim()).find((value) => value.startsWith(`${AUTH_COOKIE_NAME}=`));
+  return cookie?.slice(AUTH_COOKIE_NAME.length + 1) || null;
+}
+
 export class AuthError extends Error {
   status: number;
 
@@ -64,7 +73,7 @@ export class AuthError extends Error {
 }
 
 export async function requireAuth(request: Request): Promise<AuthTokenPayload> {
-  const token = getBearerToken(request);
+  const token = getBearerToken(request) ?? getSessionCookieToken(request);
   if (!token) throw new AuthError("Missing or invalid Authorization header.");
 
   try {

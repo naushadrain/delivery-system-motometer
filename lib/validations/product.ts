@@ -59,11 +59,13 @@ function boolField() {
 }
 
 export const productStatusSchema = z.enum(["ACTIVE", "LOW_STOCK", "OUT_OF_STOCK"]);
+export const productTypeSchema = z.enum(["SHOP_PRODUCT", "CUSTOMER_PROVIDED"]);
 
 export const productFieldsSchema = z.object({
   vendorId: z.string().trim().min(1, "Select a vendor."),
   name: z.string().trim().min(2, "Product name is required.").max(150),
   category: z.string().trim().min(2, "Category is required.").max(60),
+  productType: productTypeSchema.default("SHOP_PRODUCT"),
   sku: optionalText(60),
   brand: optionalText(80),
   unit: z.string().trim().min(1).max(30).default("Piece"),

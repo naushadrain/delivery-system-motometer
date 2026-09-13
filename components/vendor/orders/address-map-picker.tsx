@@ -1,16 +1,27 @@
 "use client";
 
-import { MapPin, Search } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type MapLocation = { lat: () => number; lng: () => number };
+type MapLatLng = MapLocation | { lat: number; lng: number };
 type Coordinates = { latitude: number; longitude: number } | null;
+type GeolocationErrorCode = 1 | 2 | 3;
+type Place = {
+    formattedAddress?: string;
+    location?: MapLocation;
+    fetchFields: (request: { fields: string[] }) => Promise<unknown>;
+};
+type PlaceAutocompleteElement = HTMLElement & {
+    placeholder: string;
+    includedRegionCodes?: string[];
+};
 type MapInstance = {
     addListener: (event: string, listener: (event: { latLng?: MapLocation }) => void) => void;
-    panTo: (location: MapLocation) => void;
+    panTo: (location: MapLatLng) => void;
 };
 
 type MapsApi = {
@@ -25,10 +36,7 @@ type MapsApi = {
         ) => void;
     };
     places: {
-        Autocomplete: new (input: HTMLInputElement, options: object) => {
-            addListener: (event: string, listener: () => void) => void;
-            getPlace: () => { formatted_address?: string; geometry?: { location?: MapLocation } };
-        };
+        PlaceAutocompleteElement: new (options?: { includedRegionCodes?: string[] }) => PlaceAutocompleteElement;
     };
 };
 
@@ -40,6 +48,12 @@ declare global {
 
 let mapsLoader: Promise<MapsApi> | undefined;
 const googleMapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+function coordinatesFromMapLocation(location: MapLatLng): Coordinates {
+    const latitude = typeof location.lat === "function" ? location.lat() : location.lat;
+    const longitude = typeof location.lng === "function" ? location.lng() : location.lng;
+    return Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : null;
+}
 
 function loadGoogleMaps(key: string) {
     if (window.google?.maps) return Promise.resolve(window.google.maps);
@@ -65,13 +79,14 @@ export function AddressMapPicker({
 }) {
     const pickupMapRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<HTMLDivElement>(null);
-    const pickupSearchRef = useRef<HTMLInputElement>(null);
-    const searchRef = useRef<HTMLInputElement>(null);
+    const pickupSearchRef = useRef<HTMLDivElement>(null);
+    const searchRef = useRef<HTMLDivElement>(null);
     const pickupMapInstanceRef = useRef<MapInstance | null>(null);
     const mapsRef = useRef<MapsApi | null>(null);
     const [pickupAddress, setPickupAddress] = useState("Kathmandu Mart, Baneshwor");
     const [pickupCoordinates, setPickupCoordinates] = useState<Coordinates>({ latitude: 27.705, longitude: 85.337 });
     const [deliveryCoordinates, setDeliveryCoordinates] = useState<Coordinates>(null);
+    const [isLocating, setIsLocating] = useState(false);
     const [message, setMessage] = useState(
         googleMapsKey
             ? "Search for a location or click the map to set the delivery address."
@@ -124,53 +139,80 @@ export function AddressMapPicker({
                     } else setMessage("Location selected. Enter the address manually below.");
                 });
             });
-            const autocomplete = new maps.places.Autocomplete(searchRef.current, {
-                componentRestrictions: { country: "np" },
-                fields: ["formatted_address", "geometry"],
+            const deliveryAutocomplete = new maps.places.PlaceAutocompleteElement({ includedRegionCodes: ["np"] });
+            deliveryAutocomplete.placeholder = searchPlaceholder;
+            searchRef.current.replaceChildren(deliveryAutocomplete);
+            deliveryAutocomplete.addEventListener("gmp-select", async (event) => {
+                const place = (event as CustomEvent<{ placePrediction: { toPlace: () => Place } }>).detail.placePrediction.toPlace();
+                await place.fetchFields({ fields: ["formattedAddress", "location"] });
+                if (place.formattedAddress) onAddressChange(place.formattedAddress);
+                const coordinates = place.location ? coordinatesFromMapLocation(place.location) : null;
+                if (coordinates) {
+                    setDeliveryCoordinates(coordinates);
+                    map.panTo({ lat: coordinates.latitude, lng: coordinates.longitude });
+                }
+                setMessage(place.formattedAddress ? "Address selected. Review or refine it manually below." : "Select a suggested location or enter the address manually.");
             });
-            autocomplete.addListener("place_changed", () => {
-                const place = autocomplete.getPlace();
-                if (place.formatted_address) onAddressChange(place.formatted_address);
-                if (place.geometry?.location) setDeliveryCoordinates({ latitude: place.geometry.location.lat(), longitude: place.geometry.location.lng() });
-                if (place.geometry?.location) map.panTo(place.geometry.location);
-                setMessage(place.formatted_address ? "Address selected. Review or refine it manually below." : "Select a suggested location or enter the address manually.");
-            });
-            const pickupAutocomplete = new maps.places.Autocomplete(pickupSearchRef.current, {
-                componentRestrictions: { country: "np" },
-                fields: ["formatted_address", "geometry"],
-            });
-            pickupAutocomplete.addListener("place_changed", () => {
-                const place = pickupAutocomplete.getPlace();
-                if (place.formatted_address) setPickupAddress(place.formatted_address);
-                if (place.geometry?.location) setPickupCoordinates({ latitude: place.geometry.location.lat(), longitude: place.geometry.location.lng() });
-                if (place.geometry?.location) pickupMap.panTo(place.geometry.location);
-                setMessage(place.formatted_address ? "Pickup address selected. You can refine it manually." : "Select a pickup suggestion or enter the address manually.");
+            const pickupAutocomplete = new maps.places.PlaceAutocompleteElement({ includedRegionCodes: ["np"] });
+            pickupAutocomplete.placeholder = "Search pickup location on map...";
+            pickupSearchRef.current.replaceChildren(pickupAutocomplete);
+            pickupAutocomplete.addEventListener("gmp-select", async (event) => {
+                const place = (event as CustomEvent<{ placePrediction: { toPlace: () => Place } }>).detail.placePrediction.toPlace();
+                await place.fetchFields({ fields: ["formattedAddress", "location"] });
+                if (place.formattedAddress) setPickupAddress(place.formattedAddress);
+                const coordinates = place.location ? coordinatesFromMapLocation(place.location) : null;
+                if (coordinates) {
+                    setPickupCoordinates(coordinates);
+                    pickupMap.panTo({ lat: coordinates.latitude, lng: coordinates.longitude });
+                }
+                setMessage(place.formattedAddress ? "Pickup address selected. You can refine it manually." : "Select a pickup suggestion or enter the address manually.");
             });
         }).catch(() => setMessage("Google Maps could not be loaded. Enter the delivery address manually below."));
         return () => { disposed = true; };
-    }, [onAddressChange]);
+    }, [onAddressChange, searchPlaceholder]);
 
     function useCurrentPickupLocation() {
-        if (!navigator.geolocation || !mapsRef.current || !pickupMapInstanceRef.current) {
-            setMessage("Current location is not available. Select a location manually on the map.");
+        // This request must run directly from a user click for browsers to show their permission prompt.
+        // Google Maps is only needed afterwards to display and reverse-geocode the result.
+        if (!window.isSecureContext) {
+            setMessage("Location permission requires HTTPS. Open the secure app URL (not an insecure HTTP or IP address), then try again.");
             return;
         }
+        if (!navigator.geolocation) {
+            setMessage("This browser does not support location. Use a current mobile browser or enter the pickup point manually.");
+            return;
+        }
+        setIsLocating(true);
         setMessage("Getting your current location…");
         navigator.geolocation.getCurrentPosition(
             ({ coords }) => {
-                const location: MapLocation = { lat: () => coords.latitude, lng: () => coords.longitude };
+                const location = { lat: coords.latitude, lng: coords.longitude };
                 pickupMapInstanceRef.current?.panTo(location);
                 setPickupAddress(`${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`);
                 setPickupCoordinates({ latitude: coords.latitude, longitude: coords.longitude });
-                const geocoder = new mapsRef.current!.Geocoder();
+                if (!mapsRef.current) {
+                    setMessage("Current location added. The map is still loading, so the address is shown as coordinates for now.");
+                    setIsLocating(false);
+                    return;
+                }
+                const geocoder = new mapsRef.current.Geocoder();
                 geocoder.geocode({ location: { lat: coords.latitude, lng: coords.longitude } }, (results, status) => {
                     if (status === "OK" && results?.[0]) {
                         setPickupAddress(results[0].formatted_address);
                         setMessage("Pickup location updated from your current location.");
                     } else setMessage("Current location filled in the pickup input. Refine the address manually if needed.");
+                    setIsLocating(false);
                 });
             },
-            () => setMessage("Location permission was not granted. Select the pickup point manually on the map."),
+            (error) => {
+                const messages: Record<GeolocationErrorCode, string> = {
+                    1: "Location access is blocked. Allow Location for this site in your browser or phone settings, then tap ‘Use current location’ again.",
+                    2: "Your device could not determine a location. Turn on phone Location/GPS and try again.",
+                    3: "Location request timed out. Check your GPS/network connection and try again.",
+                };
+                setMessage(messages[error.code as GeolocationErrorCode] ?? "Could not get your current location. Try again or select it on the map.");
+                setIsLocating(false);
+            },
             { enableHighAccuracy: true, timeout: 10000 }
         );
     }
@@ -182,13 +224,13 @@ export function AddressMapPicker({
         <input type="hidden" name="deliveryLatitude" value={deliveryCoordinates?.latitude ?? ""} />
         <input type="hidden" name="deliveryLongitude" value={deliveryCoordinates?.longitude ?? ""} />
         <div className="overflow-hidden rounded-lg border bg-muted/20">
-            <div className="border-b bg-background p-3 dark:bg-input/20"><div className="flex items-center justify-between gap-3"><p className="text-sm font-medium">Pickup Location</p><Button type="button" size="sm" variant="outline" onClick={useCurrentPickupLocation}>Use current location</Button></div><Input value={pickupAddress} onChange={(event) => setPickupAddress(event.target.value)} placeholder="Enter pickup address manually..." className="mt-2" /><div className="relative mt-2"><Search className="pointer-events-none absolute left-3 top-2 size-4 text-muted-foreground" /><Input ref={pickupSearchRef} placeholder="Search pickup location on map..." className="pl-9" /></div></div>
+            <div className="border-b bg-background p-3 dark:bg-input/20"><div className="flex items-center justify-between gap-3"><p className="text-sm font-medium">Pickup Location</p><Button type="button" size="sm" variant="outline" onClick={useCurrentPickupLocation} disabled={isLocating}>{isLocating ? "Getting location…" : "Use current location"}</Button></div><p className="mt-1 text-xs text-muted-foreground">Your browser will ask for location permission when you tap this button.</p><Input value={pickupAddress} onChange={(event) => setPickupAddress(event.target.value)} placeholder="Enter pickup address manually..." className="mt-2" /><div ref={pickupSearchRef} className="mt-2" /></div>
             <div ref={pickupMapRef} className="h-40 bg-muted" aria-label="Pickup location map" />
         </div>
         <div className="overflow-hidden rounded-lg border bg-muted/20">
         <div className="border-b bg-background p-3 dark:bg-input/20">
             <p className="mb-2 text-sm font-medium">Delivery Location</p>
-            <div className="relative"><Search className="pointer-events-none absolute left-3 top-2 size-4 text-muted-foreground" /><Input ref={searchRef} placeholder={searchPlaceholder} className="pl-9" /></div>
+            <div ref={searchRef} />
         </div>
         <div ref={mapRef} className="h-56 bg-muted" aria-label="Delivery address map" />
         <p className="flex gap-2 p-3 text-xs text-muted-foreground"><MapPin className="size-4 shrink-0 text-primary" />{message}</p>
