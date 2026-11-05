@@ -61,7 +61,7 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
                         </span>
                         <span className="flex flex-col leading-none">
                             <span className="text-sm font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                                MOTOMETER
+                                BAK
                             </span>
                             <span className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
                                 Nepal
@@ -176,7 +176,7 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
                             </Button>
                         }
                         title="Log out?"
-                        description="You will be signed out of your MOTOMETER admin account."
+                        description="You will be signed out of your BAK admin account."
                         confirmLabel="Log out"
                         variant="destructive"
                         onConfirm={handleLogout}

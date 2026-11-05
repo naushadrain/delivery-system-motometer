@@ -63,7 +63,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
                         <div className="flex flex-col leading-none">
                             <span className="text-lg font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                                MOTOMETER
+                                BAK
                             </span>
 
                             <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
@@ -197,7 +197,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                         </Button>
                     }
                     title="Log out?"
-                    description="You will be signed out of your MOTOMETER admin account."
+                    description="You will be signed out of your BAK admin account."
                     confirmLabel="Log out"
                     variant="destructive"
                     onConfirm={handleLogout}
