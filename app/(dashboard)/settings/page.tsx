@@ -89,7 +89,7 @@ export default function SettingsPage() {
                         <TabsContent value="general" className="mt-6 space-y-5">
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <Field id="company-name" label="Company Name">
-                                    <Input id="company-name" defaultValue="MOTOMETER Nepal" />
+                                    <Input id="company-name" defaultValue="BAK Capitals Nepal" />
                                 </Field>
 
                                 <Field id="support-email" label="Support Email">

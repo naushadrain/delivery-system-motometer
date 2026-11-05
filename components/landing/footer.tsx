@@ -120,7 +120,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-12 border-t border-slate-100 pt-6 text-center text-xs text-slate-400 dark:border-slate-800">
-                    &copy; 2026 MOTOMETER Nepal. All rights reserved.
+                    &copy; 2026 BAK Capitals Nepal. All rights reserved.
                 </div>
             </div>
         </footer>

@@ -1,4 +1,4 @@
-// Static mock data for the MOTOMETER Nepal Vendor Portal (Kathmandu Mart).
+// Static mock data for the BAK Capitals Nepal Vendor Portal (Kathmandu Mart).
 // Frontend only — every record here is realistic placeholder data, scoped to a
 // SINGLE vendor. No backend, no real personal information.
 

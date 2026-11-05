@@ -7,7 +7,7 @@ export function About() {
                 </h2>
 
                 <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-400">
-                    MOTOMETER Nepal is a technology-driven delivery
+                    BAK Capitals Nepal is a technology-driven delivery
                     management platform focused on connecting businesses,
                     riders and customers through reliable and transparent
                     delivery operations.

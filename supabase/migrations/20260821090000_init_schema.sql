@@ -1,5 +1,5 @@
 -- =============================================================================
---  MOTOMETER Nepal — initial schema
+--  BAK Capitals Nepal — initial schema
 -- =============================================================================
 --  Derived from the existing UI: the Super Admin dashboard (app/(dashboard)),
 --  the Vendor Portal (app/(vendor)) and the public landing page.

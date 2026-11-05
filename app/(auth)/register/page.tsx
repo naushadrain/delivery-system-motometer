@@ -128,7 +128,7 @@ export default function VendorRegisterPage() {
     <main className="min-h-screen bg-slate-50 py-10 dark:bg-[#0B1220]">
       <div className="mx-auto w-full max-w-3xl px-4">
         <div className="mb-8 flex flex-col items-center text-center">
-          <Image src="/logo.jpeg" alt="MOTOMETER Nepal" width={200} height={100} className="h-auto w-[170px] object-contain" priority />
+          <Image src="/logo.jpeg" alt="BAK Capitals Nepal" width={200} height={100} className="h-auto w-[170px] object-contain" priority />
 
           <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
             Become a Vendor
@@ -138,7 +138,7 @@ export default function VendorRegisterPage() {
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-6 text-slate-500 dark:text-slate-400">
             Tell us about your business to start managing orders and deliveries with
-            MOTOMETER Nepal. Your application will be reviewed before it goes live.
+            BAK Capitals Nepal. Your application will be reviewed before it goes live.
           </p>
         </div>
 

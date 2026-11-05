@@ -26,7 +26,7 @@ function Logo() {
     return (
         <Link href="#home" className="flex flex-col leading-none">
             <span className="text-lg font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                MOTOMETER
+                BAK
             </span>
             <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
                 Nepal

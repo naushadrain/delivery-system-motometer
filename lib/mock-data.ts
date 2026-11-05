@@ -1,4 +1,4 @@
-// Static mock data for the MOTOMETER Nepal Super Admin UI.
+// Static mock data for the BAK Capitals Nepal Super Admin UI.
 // No backend — every list here is realistic placeholder data only.
 
 export const kathmanduAreas = [

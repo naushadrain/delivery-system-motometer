@@ -11,11 +11,11 @@ import { VendorShell } from "@/components/vendor/vendor-shell";
  */
 export const metadata: Metadata = {
     title: {
-        default: "Vendor Portal · MOTOMETER Nepal",
+        default: "Vendor Portal · BAK Capitals Nepal",
         template: "%s · MOTOMETER Vendor",
     },
     description:
-        "Manage orders, products, customers and deliveries for your store on MOTOMETER Nepal.",
+        "Manage orders, products, customers and deliveries for your store on BAK Capitals Nepal.",
 };
 
 /**

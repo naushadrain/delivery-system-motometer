@@ -6,7 +6,7 @@ export function getApiDocs() {
     definition: {
       openapi: "3.0.0",
       info: {
-        title: "MOTOMETER Nepal API",
+        title: "BAK Capitals Nepal API",
         version: "1.0.0",
         description: "Auth, role/permission and vendor onboarding API.",
       },

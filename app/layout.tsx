@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MOTOMETER Nepal — Smarter Delivery. Faster Business.",
+  title: "BAK Capitals Nepal — Smarter Delivery. Faster Business.",
   description:
     "Delivery management platform connecting businesses, riders and customers across Kathmandu and Nepal.",
 };

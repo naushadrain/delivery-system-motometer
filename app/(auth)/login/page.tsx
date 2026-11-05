@@ -71,18 +71,18 @@ export default function LoginPage() {
                     <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
 
                         {/* Logo */}
-                        <div>
+                        {/* <div>
                             <div className="inline-flex rounded-2xl bg-white px-6 py-4 shadow-xl">
                                 <Image
                                     src="/logo.jpeg"
-                                    alt="MOTOMETER Nepal"
+                                    alt="BAK Capitals Nepal"
                                     width={240}
                                     height={120}
                                     className="h-auto w-[210px] object-contain"
                                     priority
                                 />
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Content */}
                         <div className="max-w-xl text-white">
@@ -100,7 +100,7 @@ export default function LoginPage() {
                             <p className="mt-6 max-w-lg text-base leading-7 text-blue-50/90">
                                 Manage vendors, riders, vehicles, orders and
                                 deliveries from one powerful platform built
-                                for MOTOMETER Nepal.
+                                for BAK Capitals Nepal.
                             </p>
 
                             <div className="mt-8 flex flex-wrap gap-3">
@@ -120,7 +120,7 @@ export default function LoginPage() {
 
                         {/* Footer */}
                         <p className="text-sm text-white/70">
-                            © {new Date().getFullYear()} MOTOMETER Nepal. All
+                            © {new Date().getFullYear()} BAK Capitals Nepal. All
                             rights reserved.
                         </p>
                     </div>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                         <div className="mb-8 flex justify-center lg:hidden">
                             <Image
                                 src="/logo.jpeg"
-                                alt="MOTOMETER Nepal"
+                                alt="BAK Capitals Nepal"
                                 width={220}
                                 height={110}
                                 className="h-auto w-[190px] object-contain"
@@ -154,7 +154,7 @@ export default function LoginPage() {
 
                             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
                                 Enter your credentials to access the
-                                MOTOMETER Nepal delivery management system.
+                                BAK Capitals Nepal delivery management system.
                             </p>
                         </div>
 
@@ -301,7 +301,7 @@ export default function LoginPage() {
 
                         {/* Mobile Footer */}
                         <p className="mt-8 text-center text-xs text-slate-400 lg:hidden">
-                            © {new Date().getFullYear()} MOTOMETER Nepal
+                            © {new Date().getFullYear()} BAK Capitals Nepal
                         </p>
                     </div>
                 </div>

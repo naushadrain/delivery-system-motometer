@@ -30,7 +30,7 @@ export function Hero() {
                     </p>
 
                     <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-400">
-                        MOTOMETER Nepal connects businesses, riders and
+                        BAK Capitals Nepal connects businesses, riders and
                         customers through a smarter delivery management
                         platform designed for speed, transparency and
                         growth.
