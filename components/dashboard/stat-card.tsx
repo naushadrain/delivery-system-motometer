@@ -33,7 +33,7 @@ export function StatCard({
     iconColor,
 }: StatCardProps) {
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                     <div>

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * so `aria-invalid` styling from the primitives still wins on error.
  */
 const controlSurface =
-    "rounded-lg border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-[#2A6CE7] focus-visible:ring-[#2A6CE7]/15 dark:border-slate-700 dark:bg-[#0E1A2B] dark:text-white dark:placeholder:text-slate-500 dark:focus-visible:border-[#2A6CE7] dark:focus-visible:ring-[#2A6CE7]/25";
+    "rounded-lg border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-brand-blue focus-visible:ring-brand-blue/15 dark:border-slate-700 dark:bg-brand-panel dark:text-white dark:placeholder:text-slate-500 dark:focus-visible:border-brand-blue dark:focus-visible:ring-brand-blue/25";
 
 /** For `<Input>`. */
 export const inputClass = cn("h-10", controlSurface);

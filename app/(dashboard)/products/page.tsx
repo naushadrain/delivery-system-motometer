@@ -102,7 +102,7 @@ export default function ProductsPage() {
                 subtitle="Browse the product catalog across all vendors."
                 actions={
                     <Button
-                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        className="bg-brand-blue hover:bg-brand-blue-hover"
                         render={<Link href="/products/add" />}
                     >
                         <Plus className="mr-2 h-4 w-4" />
@@ -117,7 +117,7 @@ export default function ProductsPage() {
                     value={String(total)}
                     icon={Package}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Active"
@@ -142,7 +142,7 @@ export default function ProductsPage() {
                 />
             </div>
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-4 pt-1">
                     <ListToolbar
                         search={search}

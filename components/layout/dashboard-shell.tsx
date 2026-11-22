@@ -17,7 +17,7 @@ export function DashboardShell({
     const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
-        <div className="fixed inset-0 flex overflow-hidden bg-slate-50 dark:bg-[#0B1220]">
+        <div className="fixed inset-0 flex overflow-hidden bg-background">
 
             {/* Desktop Sidebar */}
             <Sidebar

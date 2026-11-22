@@ -80,7 +80,7 @@ export default async function DeliveryDetailPage({
                             Reassign Rider
                         </Button>
 
-                        <Button className="h-9 bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                        <Button className="h-9 bg-brand-blue hover:bg-brand-blue-hover">
                             <Navigation className="h-4 w-4" />
                             Track Live
                         </Button>

@@ -383,7 +383,7 @@ export default function ProductDetailPage() {
                                         <Button
                                             type="submit"
                                             disabled={isSaving}
-                                            className="bg-[#2A6CE7] text-white hover:bg-[#1F5AC9]"
+                                            className="bg-brand-blue text-white hover:bg-brand-blue-hover"
                                         >
                                             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                                             Save Changes
@@ -420,7 +420,7 @@ export default function ProductDetailPage() {
                     value={`Rs. ${product.price}`}
                     icon={Tag}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Stock On Hand"

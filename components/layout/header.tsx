@@ -72,7 +72,7 @@ export function Header({ onMobileMenu }: HeaderProps) {
     }
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-[#0B1220]/95 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
 
             {/* Left */}
             <div className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export function Header({ onMobileMenu }: HeaderProps) {
                         <input
                             type="text"
                             placeholder="Search..."
-                            className="h-9 w-[220px] rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-[#2A6CE7] focus:ring-2 focus:ring-[#2A6CE7]/10 dark:border-slate-700 dark:bg-slate-900"
+                            className="h-9 w-[220px] rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 dark:border-slate-700 dark:bg-slate-900"
                         />
                     </div>
                 </div>
@@ -131,14 +131,14 @@ export function Header({ onMobileMenu }: HeaderProps) {
                 >
                     <Bell className="h-5 w-5" />
 
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0B1220]" />
+                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-background" />
                 </Button>
 
                 {/* User */}
                 <DropdownMenu>
                     <DropdownMenuTrigger className="ml-1 flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
                         <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-[#2A6CE7] text-xs font-semibold text-white">
+                            <AvatarFallback className="bg-brand-blue text-xs font-semibold text-white">
                                 {initials}
                             </AvatarFallback>
                         </Avatar>

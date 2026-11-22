@@ -75,7 +75,7 @@ export default function SettingsPage() {
                 subtitle="Manage your platform preferences and account details."
             />
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent>
                     <Tabs defaultValue="general">
                         <TabsList>
@@ -125,7 +125,7 @@ export default function SettingsPage() {
                             <Separator />
 
                             <div className="flex justify-end">
-                                <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                                <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                                     <Save className="mr-2 h-4 w-4" />
                                     Save Changes
                                 </Button>
@@ -135,7 +135,7 @@ export default function SettingsPage() {
                         {/* Profile */}
                         <TabsContent value="profile" className="mt-6 space-y-5">
                             <div className="flex items-center gap-4">
-                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#123A9C] to-[#26D9F0] text-lg font-bold text-white">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-navy to-brand-cyan text-lg font-bold text-white">
                                     AD
                                 </div>
 
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                             <Separator />
 
                             <div className="flex justify-end">
-                                <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                                <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                                     <Save className="mr-2 h-4 w-4" />
                                     Save Changes
                                 </Button>
@@ -201,7 +201,7 @@ export default function SettingsPage() {
                             <Separator className="my-5" />
 
                             <div className="flex justify-end">
-                                <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                                <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                                     <Save className="mr-2 h-4 w-4" />
                                     Save Changes
                                 </Button>
@@ -242,7 +242,7 @@ export default function SettingsPage() {
                             <Separator />
 
                             <div className="flex justify-end">
-                                <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                                <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                                     <Save className="mr-2 h-4 w-4" />
                                     Update Security
                                 </Button>

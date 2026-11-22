@@ -8,7 +8,7 @@ import { deliveries } from "@/lib/mock-data";
 const statusMeta = [
     { status: "Pending", icon: Clock3, className: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-500/10", bar: "bg-amber-500" },
     { status: "Assigned", icon: Users, className: "text-indigo-600 dark:text-indigo-400", bg: "bg-indigo-50 dark:bg-indigo-500/10", bar: "bg-indigo-500" },
-    { status: "On the Way", icon: MapPin, className: "text-[#2A6CE7]", bg: "bg-blue-50 dark:bg-blue-500/10", bar: "bg-[#2A6CE7]" },
+    { status: "On the Way", icon: MapPin, className: "text-primary", bg: "bg-blue-50 dark:bg-blue-500/10", bar: "bg-brand-blue" },
     { status: "Delivered", icon: CheckCircle2, className: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-500/10", bar: "bg-green-500" },
 ] as const;
 
@@ -21,7 +21,7 @@ export function DeliveryOverview() {
     const total = counts.reduce((sum, c) => sum + c.value, 0) || 1;
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <div>
@@ -34,7 +34,7 @@ export function DeliveryOverview() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="text-[#2A6CE7] hover:text-[#1F5AC9]" render={<Link href="/deliveries" />}>
+                    <Button variant="ghost" size="sm" className="text-primary hover:text-primary" render={<Link href="/deliveries" />}>
                         View all
                         <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>

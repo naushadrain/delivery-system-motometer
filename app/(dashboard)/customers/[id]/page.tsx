@@ -87,7 +87,7 @@ export default async function CustomerDetailPage({
                             Contact
                         </Button>
 
-                        <Button className="h-9 bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                        <Button className="h-9 bg-brand-blue hover:bg-brand-blue-hover">
                             <ShoppingCart className="h-4 w-4" />
                             Create Order
                         </Button>
@@ -101,7 +101,7 @@ export default async function CustomerDetailPage({
                     value={String(customer.totalOrders)}
                     icon={ShoppingCart}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Total Spent"

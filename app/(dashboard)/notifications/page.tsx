@@ -54,7 +54,7 @@ export default function NotificationsPage() {
                                 className="flex items-start gap-3 rounded-lg px-2 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"
                             >
                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                    <Icon className="h-4 w-4 text-[#2A6CE7]" />
+                                    <Icon className="h-4 w-4 text-primary" />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export default function NotificationsPage() {
                                 </div>
 
                                 {!notification.read && (
-                                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2A6CE7]" />
+                                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue" />
                                 )}
                             </div>
                         );
@@ -92,7 +92,7 @@ export default function NotificationsPage() {
                 }
             />
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-5">
                     <Tabs defaultValue="all" onValueChange={(value) => setTab(value as string)}>
                         <TabsList>

@@ -51,7 +51,7 @@ export function ToggleRow({
                 name={name ?? id}
                 defaultChecked={defaultChecked}
                 disabled={disabled}
-                className="mt-0.5 shrink-0 focus-visible:ring-[#2A6CE7]/25 data-checked:bg-[#2A6CE7]"
+                className="mt-0.5 shrink-0 focus-visible:ring-brand-blue/25 data-checked:bg-brand-blue"
             />
         </div>
     );

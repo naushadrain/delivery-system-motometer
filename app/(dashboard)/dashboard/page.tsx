@@ -36,7 +36,7 @@ const stats = [
         description: "from last month",
         icon: Store,
         iconBg: "bg-blue-50 dark:bg-blue-500/10",
-        iconColor: "text-[#2A6CE7]",
+        iconColor: "text-primary",
     },
     {
         title: "Active Riders",
@@ -45,7 +45,7 @@ const stats = [
         description: "from yesterday",
         icon: Bike,
         iconBg: "bg-cyan-50 dark:bg-cyan-500/10",
-        iconColor: "text-cyan-600 dark:text-[#26D9F0]",
+        iconColor: "text-cyan-600 dark:text-brand-cyan",
     },
     {
         title: "Total Vehicles",
@@ -82,7 +82,7 @@ const stats = [
         description: "from yesterday",
         icon: MapPin,
         iconBg: "bg-blue-50 dark:bg-blue-500/10",
-        iconColor: "text-[#2A6CE7]",
+        iconColor: "text-primary",
     },
     {
         title: "Completed Deliveries",
@@ -118,7 +118,7 @@ export default function DashboardPage() {
                             Live Activity
                         </Button>
 
-                        <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                        <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                             <Plus className="mr-2 h-4 w-4" />
                             New Delivery
                         </Button>

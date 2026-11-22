@@ -63,7 +63,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
                         <CardContent className="flex aspect-square items-center justify-center rounded-xl bg-blue-50/60 p-6 dark:bg-blue-500/5">
                             <Package
                                 aria-hidden
-                                className="size-24 text-[#2A6CE7]"
+                                className="size-24 text-primary"
                             />
                         </CardContent>
                     </VendorCard>

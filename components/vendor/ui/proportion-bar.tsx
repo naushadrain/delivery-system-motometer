@@ -6,7 +6,7 @@ export function ProportionBar({
     label,
     value,
     max,
-    barClassName = "bg-[#2A6CE7]",
+    barClassName = "bg-brand-blue",
 }: {
     label: string;
     value: number;

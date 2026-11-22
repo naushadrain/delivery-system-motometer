@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BrandLogo } from "@/components/brand-logo";
 
 const ROLE_REDIRECTS: Record<string, string> = {
     SUPER_ADMIN: "/dashboard",
@@ -57,12 +57,12 @@ export default function LoginPage() {
     };
 
     return (
-        <main className="min-h-screen bg-slate-50 dark:bg-[#0B1220]">
+        <main className="min-h-screen bg-background">
             <div className="grid min-h-screen lg:grid-cols-2">
 
                 {/* Left - Branding */}
                 <div className="relative hidden overflow-hidden lg:flex">
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#123A9C] via-[#2A6CE7] to-[#26D9F0]" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-blue to-brand-cyan" />
 
                     {/* Decorative circles */}
                     <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
@@ -73,14 +73,7 @@ export default function LoginPage() {
                         {/* Logo */}
                         {/* <div>
                             <div className="inline-flex rounded-2xl bg-white px-6 py-4 shadow-xl">
-                                <Image
-                                    src="/logo.jpeg"
-                                    alt="BAK Capitals Nepal"
-                                    width={240}
-                                    height={120}
-                                    className="h-auto w-[210px] object-contain"
-                                    priority
-                                />
+                                <BrandLogo className="h-24 w-auto" />
                             </div>
                         </div> */}
 
@@ -132,19 +125,12 @@ export default function LoginPage() {
 
                         {/* Mobile Logo */}
                         <div className="mb-8 flex justify-center lg:hidden">
-                            <Image
-                                src="/logo.jpeg"
-                                alt="BAK Capitals Nepal"
-                                width={220}
-                                height={110}
-                                className="h-auto w-[190px] object-contain"
-                                priority
-                            />
+                            <BrandLogo className="h-20 w-auto" />
                         </div>
 
                         {/* Heading */}
                         <div className="mb-8 text-center lg:text-left">
-                            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
+                            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-primary dark:text-brand-cyan">
                                 Welcome Back
                             </p>
 
@@ -159,7 +145,7 @@ export default function LoginPage() {
                         </div>
 
                         {/* Login Card */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#111C2E] sm:p-8">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-card sm:p-8">
 
                             <form onSubmit={handleLogin} className="space-y-5">
 
@@ -251,7 +237,7 @@ export default function LoginPage() {
                                     <div>
                                         <Link
                                             href="/forgot-password"
-                                            className="text-sm font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
+                                            className="text-sm font-medium text-primary hover:underline dark:text-brand-cyan"
                                         >
                                             Forgot password?
                                         </Link>
@@ -269,7 +255,7 @@ export default function LoginPage() {
                                 <Button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="h-11 w-full bg-[#2A6CE7] font-semibold text-white shadow-sm transition-all hover:bg-[#1F5AC9] disabled:opacity-70"
+                                    className="h-11 w-full font-semibold shadow-sm transition-all disabled:opacity-70"
                                 >
                                     {isSubmitting ? (
                                         <>
@@ -291,7 +277,7 @@ export default function LoginPage() {
                                     Own a business? {" "}
                                     <Link
                                         href="/register"
-                                        className="font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]"
+                                        className="font-medium text-primary hover:underline dark:text-brand-cyan"
                                     >
                                         Register as a vendor
                                     </Link>

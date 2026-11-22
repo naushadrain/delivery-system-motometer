@@ -102,12 +102,12 @@ export function FileUpload({
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             className={cn(
-                "rounded-xl border border-dashed border-slate-300 bg-slate-50/70 transition-colors focus-within:border-[#2A6CE7] focus-within:ring-3 focus-within:ring-[#2A6CE7]/15 dark:border-slate-700 dark:bg-slate-900/30",
+                "rounded-xl border border-dashed border-slate-300 bg-slate-50/70 transition-colors focus-within:border-brand-blue focus-within:ring-3 focus-within:ring-brand-blue/15 dark:border-slate-700 dark:bg-slate-900/30",
                 !disabled &&
                     !file &&
-                    "hover:border-[#2A6CE7]/60 hover:bg-[#2A6CE7]/[0.03]",
-                dragging && "border-[#2A6CE7] bg-[#2A6CE7]/5",
-                file && "border-solid border-slate-200 bg-white dark:bg-[#0E1A2B]",
+                    "hover:border-brand-blue/60 hover:bg-brand-blue/[0.03]",
+                dragging && "border-brand-blue bg-brand-blue/5",
+                file && "border-solid border-slate-200 bg-white dark:bg-brand-panel",
                 disabled && "opacity-60"
             )}
         >
@@ -131,7 +131,7 @@ export function FileUpload({
                             className="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                         />
                     ) : (
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#2A6CE7]/10 text-[#2A6CE7] dark:bg-[#2A6CE7]/15 dark:text-[#6BA5FF]">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-blue/10 text-primary dark:bg-brand-blue/15 dark:text-brand-sky">
                             <FileText className="h-5 w-5" />
                         </span>
                     )}
@@ -153,7 +153,7 @@ export function FileUpload({
                             size="sm"
                             disabled={disabled}
                             onClick={() => inputRef.current?.click()}
-                            className="text-[#2A6CE7] hover:text-[#1F5AC9] dark:text-[#6BA5FF]"
+                            className="text-primary hover:text-primary dark:text-brand-sky"
                         >
                             Change
                         </Button>
@@ -180,11 +180,11 @@ export function FileUpload({
                     )}
                 >
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                        <UploadCloud className="h-[18px] w-[18px] text-[#2A6CE7] dark:text-[#6BA5FF]" />
+                        <UploadCloud className="h-[18px] w-[18px] text-primary dark:text-brand-sky" />
                     </span>
 
                     <span className="text-sm text-slate-600 dark:text-slate-300">
-                        <span className="font-medium text-[#2A6CE7] dark:text-[#6BA5FF]">
+                        <span className="font-medium text-primary dark:text-brand-sky">
                             Click to upload
                         </span>{" "}
                         or drag and drop

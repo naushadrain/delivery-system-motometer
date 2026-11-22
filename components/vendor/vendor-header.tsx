@@ -74,13 +74,13 @@ export function VendorHeader({
     };
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-[#0B1220]/95 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
             {/* Left */}
             <div className="flex min-w-0 items-center gap-3">
                 <button
                     type="button"
                     onClick={onMobileMenu}
-                    className="inline-flex size-8 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A6CE7] dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+                    className="inline-flex size-8 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
                     aria-label="Open menu"
                     aria-expanded={mobileMenuOpen}
                     aria-controls="vendor-mobile-navigation"
@@ -89,7 +89,7 @@ export function VendorHeader({
                 </button>
 
                 <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-primary dark:text-brand-cyan">
                         Vendor
                     </p>
                     <h1 className="truncate text-sm font-semibold text-slate-900 dark:text-white">
@@ -107,7 +107,7 @@ export function VendorHeader({
                         <input
                             type="text"
                             placeholder="Search orders, products..."
-                            className="h-9 w-[240px] rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-[#2A6CE7] focus:ring-2 focus:ring-[#2A6CE7]/10 dark:border-slate-700 dark:bg-slate-900"
+                            className="h-9 w-[240px] rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 dark:border-slate-700 dark:bg-slate-900"
                         />
                     </div>
                 </div>
@@ -131,7 +131,7 @@ export function VendorHeader({
                     render={<Link href="/vendor/notifications" />}
                 >
                     <Bell className="h-5 w-5" />
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0B1220]" />
+                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-background" />
                     <span className="sr-only">Notifications</span>
                 </Button>
 
@@ -139,7 +139,7 @@ export function VendorHeader({
                 <DropdownMenu>
                     <DropdownMenuTrigger className="ml-1 flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium outline-none hover:bg-slate-100 dark:hover:bg-slate-800">
                         <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-[#2A6CE7] text-xs font-semibold text-white">
+                            <AvatarFallback className="bg-brand-blue text-xs font-semibold text-white">
                                 KM
                             </AvatarFallback>
                         </Avatar>

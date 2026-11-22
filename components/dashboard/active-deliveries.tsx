@@ -12,7 +12,7 @@ export function ActiveDeliveries() {
         .slice(0, 4);
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <div>
@@ -25,7 +25,7 @@ export function ActiveDeliveries() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="text-[#2A6CE7]" render={<Link href="/deliveries" />}>
+                    <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/deliveries" />}>
                         View all
                         <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>
@@ -51,7 +51,7 @@ export function ActiveDeliveries() {
                             </div>
 
                             <div className="mt-3 flex items-start gap-2">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2A6CE7]" />
+                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
 
                                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                                     {delivery.pickup} &rarr; {delivery.destination}
@@ -60,7 +60,7 @@ export function ActiveDeliveries() {
 
                             <div className="mt-3 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#123A9C] to-[#26D9F0] text-[9px] font-bold text-white">
+                                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-navy to-brand-cyan text-[9px] font-bold text-white">
                                         {delivery.rider
                                             .split(" ")
                                             .map((n) => n[0])
@@ -75,7 +75,7 @@ export function ActiveDeliveries() {
                                     </div>
                                 </div>
 
-                                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-[#2A6CE7]">
+                                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-primary">
                                     Track
                                 </Button>
                             </div>

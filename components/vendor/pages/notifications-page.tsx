@@ -31,9 +31,9 @@ function relativeTime(createdAt: string) {
 
 function NotificationRow({ notification }: { notification: VendorNotification }) {
     const Icon = categoryIcons[notification.category];
-    return <VendorCard className={notification.read ? undefined : "ring-2 ring-[#2A6CE7]/25"}>
-        <CardContent className="flex gap-4 p-4"><div className="h-fit rounded-full bg-blue-50 p-2 text-[#2A6CE7] dark:bg-blue-500/15"><Icon aria-hidden className="size-5" /></div>
-            <div className="flex-1"><div className="flex justify-between gap-4"><p className="font-semibold">{notification.title}{!notification.read && <span aria-label="Unread" className="ml-2 inline-block size-2 align-middle rounded-full bg-[#2A6CE7]" />}</p><span className="shrink-0 text-xs text-muted-foreground">{relativeTime(notification.createdAt)}</span></div>
+    return <VendorCard className={notification.read ? undefined : "ring-2 ring-brand-blue/25"}>
+        <CardContent className="flex gap-4 p-4"><div className="h-fit rounded-full bg-blue-50 p-2 text-primary dark:bg-blue-500/15"><Icon aria-hidden className="size-5" /></div>
+            <div className="flex-1"><div className="flex justify-between gap-4"><p className="font-semibold">{notification.title}{!notification.read && <span aria-label="Unread" className="ml-2 inline-block size-2 align-middle rounded-full bg-brand-blue" />}</p><span className="shrink-0 text-xs text-muted-foreground">{relativeTime(notification.createdAt)}</span></div>
                 <p className="mt-1 text-sm text-muted-foreground">{notification.description}</p><Badge className="mt-2" variant="outline">{notification.category}</Badge>
             </div>
         </CardContent>

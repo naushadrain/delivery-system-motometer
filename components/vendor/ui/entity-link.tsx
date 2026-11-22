@@ -18,7 +18,7 @@ export function EntityLink({
     return (
         <Link
             href={href}
-            className={cn("font-semibold text-[#2A6CE7]", className)}
+            className={cn("font-semibold text-primary", className)}
         >
             {children}
         </Link>

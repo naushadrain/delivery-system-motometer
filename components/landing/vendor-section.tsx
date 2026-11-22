@@ -26,11 +26,11 @@ const recentOrders = [
 
 export function VendorSection() {
     return (
-        <section id="for-vendors" className="bg-white dark:bg-[#07111F]">
+        <section id="for-vendors" className="bg-white dark:bg-brand-night">
             <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8">
                 {/* Left */}
                 <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-primary dark:text-brand-cyan">
                         For Vendors
                     </span>
 
@@ -50,7 +50,7 @@ export function VendorSection() {
                                 key={feature}
                                 className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300"
                             >
-                                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2A6CE7]" />
+                                <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
                                 {feature}
                             </li>
                         ))}
@@ -58,7 +58,7 @@ export function VendorSection() {
 
                     <Button
                         size="lg"
-                        className="mt-8 h-11 bg-[#2A6CE7] px-6 font-semibold hover:bg-[#1F5AC9]"
+                        className="mt-8 h-11 px-6 font-semibold"
                         render={<Link href="/login" />}
                     >
                         Become a Vendor
@@ -67,7 +67,7 @@ export function VendorSection() {
 
                 {/* Right - dashboard-style visual */}
                 <div className="relative">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#111C2E]">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-card">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -78,7 +78,7 @@ export function VendorSection() {
                                 </p>
                             </div>
 
-                            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#2A6CE7] dark:bg-blue-500/10 dark:text-[#26D9F0]">
+                            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-primary dark:bg-blue-500/10 dark:text-brand-cyan">
                                 Live
                             </span>
                         </div>
@@ -86,7 +86,7 @@ export function VendorSection() {
                         <div className="mt-4 grid grid-cols-3 gap-3">
                             <div className="rounded-xl border border-slate-100 p-3 dark:border-slate-800">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                    <Package className="h-4 w-4 text-[#2A6CE7]" />
+                                    <Package className="h-4 w-4 text-primary" />
                                 </div>
                                 <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
                                     18
@@ -98,7 +98,7 @@ export function VendorSection() {
 
                             <div className="rounded-xl border border-slate-100 p-3 dark:border-slate-800">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                    <Truck className="h-4 w-4 text-[#2A6CE7]" />
+                                    <Truck className="h-4 w-4 text-primary" />
                                 </div>
                                 <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
                                     6
@@ -110,7 +110,7 @@ export function VendorSection() {
 
                             <div className="rounded-xl border border-slate-100 p-3 dark:border-slate-800">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                    <TrendingUp className="h-4 w-4 text-[#2A6CE7]" />
+                                    <TrendingUp className="h-4 w-4 text-primary" />
                                 </div>
                                 <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
                                     Rs 42k

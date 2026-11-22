@@ -20,7 +20,7 @@ const testimonials = [
 
 export function Testimonials() {
     return (
-        <section className="bg-slate-50 dark:bg-[#0B1628]">
+        <section className="bg-slate-50 dark:bg-brand-panel">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
                 <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                     What Our Partners Say
@@ -35,7 +35,7 @@ export function Testimonials() {
                     {testimonials.map((testimonial) => (
                         <div
                             key={testimonial.name + testimonial.role}
-                            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]"
+                            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-card"
                         >
                             <Quote className="h-6 w-6 text-slate-300 dark:text-slate-700" />
 

@@ -35,7 +35,7 @@ const solutions = [
 
 export function Solutions() {
     return (
-        <section id="solutions" className="bg-white dark:bg-[#07111F]">
+        <section id="solutions" className="bg-white dark:bg-brand-night">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
                 <h2 className="mx-auto max-w-2xl text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                     One Platform. Complete Delivery Control.
@@ -45,10 +45,10 @@ export function Solutions() {
                     {solutions.map((solution) => (
                         <div
                             key={solution.title}
-                            className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-[#111C2E]"
+                            className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-card"
                         >
                             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
-                                <solution.icon className="h-6 w-6 text-[#2A6CE7] dark:text-[#26D9F0]" />
+                                <solution.icon className="h-6 w-6 text-primary dark:text-brand-cyan" />
                             </div>
 
                             <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
@@ -60,7 +60,7 @@ export function Solutions() {
                             </p>
 
                             <div className="mt-4 flex justify-end">
-                                <ArrowRight className="h-4 w-4 text-[#2A6CE7] transition-transform group-hover:translate-x-1 dark:text-[#26D9F0]" />
+                                <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1 dark:text-brand-cyan" />
                             </div>
                         </div>
                     ))}

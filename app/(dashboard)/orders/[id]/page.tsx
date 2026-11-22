@@ -83,7 +83,7 @@ export default async function OrderDetailPage({
                             Print Invoice
                         </Button>
 
-                        <Button className="h-9 bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                        <Button className="h-9 bg-brand-blue hover:bg-brand-blue-hover">
                             <Truck className="h-4 w-4" />
                             Assign Delivery
                         </Button>

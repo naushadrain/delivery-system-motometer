@@ -84,7 +84,7 @@ export function ReportsPage() {
                         <BarChart
                             points={ordersByDay}
                             className="h-52 gap-3"
-                            barClassName="bg-[#26D9F0]"
+                            barClassName="bg-brand-cyan"
                         />
                     </CardContent>
                 </VendorCard>

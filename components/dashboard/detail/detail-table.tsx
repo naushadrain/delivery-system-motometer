@@ -96,7 +96,7 @@ export function DetailLink({
     return (
         <Link
             href={href}
-            className="font-medium text-[#2A6CE7] transition-colors hover:underline dark:text-[#6BA5FF]"
+            className="font-medium text-primary transition-colors hover:underline dark:text-brand-sky"
         >
             {children}
         </Link>

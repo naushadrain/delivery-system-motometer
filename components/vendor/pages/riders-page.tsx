@@ -91,7 +91,7 @@ export function RidersPage({
                     <TableRow key={rider.id}>
                         <TableCell>
                             <span className="flex items-center gap-2">
-                                <span className="flex size-7 items-center justify-center rounded-full bg-[#2A6CE7] text-[10px] font-bold text-white">
+                                <span className="flex size-7 items-center justify-center rounded-full bg-brand-blue text-[10px] font-bold text-white">
                                     {rider.initials}
                                 </span>
                                 <span className="font-medium">{rider.name}</span>

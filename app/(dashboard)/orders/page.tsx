@@ -43,7 +43,7 @@ export default function OrdersPage() {
                 subtitle="View and manage every order placed across the platform."
                 actions={
                     <Button
-                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        className="bg-brand-blue hover:bg-brand-blue-hover"
                         render={<Link href="/orders/add" />}
                     >
                         <Plus className="mr-2 h-4 w-4" />
@@ -58,7 +58,7 @@ export default function OrdersPage() {
                     value={String(total)}
                     icon={ShoppingBag}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Pending"
@@ -83,7 +83,7 @@ export default function OrdersPage() {
                 />
             </div>
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-4 pt-1">
                     <ListToolbar
                         search={search}

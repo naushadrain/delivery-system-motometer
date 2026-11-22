@@ -42,7 +42,7 @@ function StepIndicator({ steps, current }: { steps: string[]; current: number })
                     aria-current={index === current ? "step" : undefined}
                     className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${
                         index === current
-                            ? "bg-[#2A6CE7] text-white"
+                            ? "bg-brand-blue text-white"
                             : "bg-muted text-muted-foreground"
                     }`}
                 >
@@ -110,7 +110,7 @@ export function DeliveryCreatePage() {
                                 >
                                     <option.icon
                                         aria-hidden
-                                        className="size-6 text-[#2A6CE7]"
+                                        className="size-6 text-primary"
                                     />
                                     <span>
                                         <b className="block">{option.name}</b>

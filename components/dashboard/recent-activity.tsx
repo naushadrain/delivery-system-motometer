@@ -13,7 +13,7 @@ const iconMap: Record<ActivityItem["icon"], typeof CheckCircle2> = {
 
 export function RecentActivity() {
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <CardTitle className="text-base">Recent Activity</CardTitle>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -28,8 +28,8 @@ export function RecentActivity() {
 
                         return (
                             <div key={activity.id} className="relative flex gap-3">
-                                <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 ring-4 ring-white dark:bg-blue-500/10 dark:ring-[#111C2E]">
-                                    <Icon className="h-4 w-4 text-[#2A6CE7]" />
+                                <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 ring-4 ring-white dark:bg-blue-500/10 dark:ring-card">
+                                    <Icon className="h-4 w-4 text-primary" />
                                 </div>
 
                                 <div className="min-w-0 pt-1">

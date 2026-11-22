@@ -14,7 +14,7 @@ export function MetricCard({ label, value, icon: Icon }: MetricItem) {
     return (
         <VendorCard>
             <CardContent className="flex items-center gap-3 p-4">
-                <div className="rounded-lg bg-blue-50 p-2.5 text-[#2A6CE7] dark:bg-blue-500/15">
+                <div className="rounded-lg bg-blue-50 p-2.5 text-primary dark:bg-blue-500/15">
                     <Icon className="size-5" />
                 </div>
 

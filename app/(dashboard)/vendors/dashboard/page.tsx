@@ -34,7 +34,7 @@ const stats = [
         description: "from yesterday",
         icon: ShoppingCart,
         iconBg: "bg-blue-50 dark:bg-blue-500/10",
-        iconColor: "text-[#2A6CE7]",
+        iconColor: "text-primary",
     },
     {
         title: "Pending Orders",
@@ -84,7 +84,7 @@ const deliveryStats = [
         title: "On the Way",
         value: "8",
         icon: MapPin,
-        color: "text-[#2A6CE7]",
+        color: "text-primary",
         bg: "bg-blue-50 dark:bg-blue-500/10",
     },
     {
@@ -205,7 +205,7 @@ export default function VendorDashboardPage() {
             {/* Header */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <p className="text-sm font-medium text-[#2A6CE7] dark:text-[#26D9F0]">
+                    <p className="text-sm font-medium text-primary dark:text-brand-cyan">
                         Vendor Dashboard
                     </p>
 
@@ -227,7 +227,7 @@ export default function VendorDashboardPage() {
                         Manage Products
                     </Button>
 
-                    <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                    <Button className="bg-brand-blue hover:bg-brand-blue-hover">
                         <Plus className="mr-2 h-4 w-4" />
                         New Delivery
                     </Button>
@@ -242,7 +242,7 @@ export default function VendorDashboardPage() {
                     return (
                         <Card
                             key={stat.title}
-                            className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]"
+                            className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card"
                         >
                             <CardContent className="p-5">
                                 <div className="flex items-start justify-between">
@@ -281,7 +281,7 @@ export default function VendorDashboardPage() {
             </div>
 
             {/* Delivery Overview */}
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardHeader>
                     <div className="flex items-center justify-between">
                         <div>
@@ -297,7 +297,7 @@ export default function VendorDashboardPage() {
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="text-[#2A6CE7]"
+                            className="text-primary"
                         >
                             View deliveries
                             <ArrowRight className="ml-1 h-4 w-4" />
@@ -343,7 +343,7 @@ export default function VendorDashboardPage() {
             <div className="grid gap-6 xl:grid-cols-3">
 
                 {/* Recent Orders */}
-                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E] xl:col-span-2">
+                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card xl:col-span-2">
                     <CardHeader>
                         <div className="flex items-center justify-between">
                             <div>
@@ -359,7 +359,7 @@ export default function VendorDashboardPage() {
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-[#2A6CE7]"
+                                className="text-primary"
                             >
                                 View all
                                 <ArrowRight className="ml-1 h-4 w-4" />
@@ -403,7 +403,7 @@ export default function VendorDashboardPage() {
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                                        <ShoppingBag className="h-4 w-4 text-[#2A6CE7]" />
+                                                        <ShoppingBag className="h-4 w-4 text-primary" />
                                                     </div>
 
                                                     <span className="font-semibold text-slate-900 dark:text-white">
@@ -438,7 +438,7 @@ export default function VendorDashboardPage() {
                 </Card>
 
                 {/* Active Deliveries */}
-                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                     <CardHeader>
                         <div className="flex items-center justify-between">
                             <div>
@@ -484,7 +484,7 @@ export default function VendorDashboardPage() {
                                     </div>
 
                                     <div className="mt-3 flex items-start gap-2">
-                                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2A6CE7]" />
+                                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
 
                                         <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                                             {delivery.location}
@@ -493,7 +493,7 @@ export default function VendorDashboardPage() {
 
                                     <div className="mt-3 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#123A9C] to-[#26D9F0] text-[9px] font-bold text-white">
+                                            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-navy to-brand-cyan text-[9px] font-bold text-white">
                                                 {delivery.rider
                                                     .split(" ")
                                                     .map((n) => n[0])
@@ -514,7 +514,7 @@ export default function VendorDashboardPage() {
                                         <Button
                                             variant="ghost"
                                             size="sm"
-                                            className="h-7 px-2 text-xs text-[#2A6CE7]"
+                                            className="h-7 px-2 text-xs text-primary"
                                         >
                                             Track
                                         </Button>
@@ -530,7 +530,7 @@ export default function VendorDashboardPage() {
             <div className="grid gap-6 md:grid-cols-2">
 
                 {/* Quick Actions */}
-                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                     <CardHeader>
                         <CardTitle className="text-base">
                             Quick Actions
@@ -543,7 +543,7 @@ export default function VendorDashboardPage() {
                                 variant="outline"
                                 className="h-auto justify-start p-4"
                             >
-                                <Package className="mr-3 h-5 w-5 text-[#2A6CE7]" />
+                                <Package className="mr-3 h-5 w-5 text-primary" />
 
                                 <div className="text-left">
                                     <p className="text-sm font-semibold">
@@ -611,7 +611,7 @@ export default function VendorDashboardPage() {
                 </Card>
 
                 {/* Sales Summary */}
-                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                     <CardHeader>
                         <CardTitle className="text-base">
                             Sales Summary

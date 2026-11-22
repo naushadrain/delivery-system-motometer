@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -38,7 +39,7 @@ export function VendorSidebar({ collapsed, onToggle }: VendorSidebarProps) {
 
     return (
         <aside
-            className={`hidden h-screen shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-[#0F172A] lg:flex lg:flex-col ${collapsed ? "w-[76px]" : "w-[264px]"
+            className={`hidden h-screen shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-sidebar lg:flex lg:flex-col ${collapsed ? "w-[76px]" : "w-[264px]"
                 }`}
         >
             {/* Logo */}
@@ -50,21 +51,12 @@ export function VendorSidebar({ collapsed, onToggle }: VendorSidebarProps) {
                     href="/vendor/dashboard"
                     className="flex items-center gap-2"
                 >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#123A9C] via-[#2A6CE7] to-[#26D9F0] shadow-md">
-                        <span className="text-lg font-black tracking-tight text-white">
-                            M
-                        </span>
-                    </div>
+                    <BrandLogo className={collapsed ? "h-10 w-auto" : "h-12 w-auto"} />
 
                     {!collapsed && (
-                        <div className="flex flex-col leading-none">
-                            <span className="text-base font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                                MOTOMETER
-                            </span>
-                            <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
-                                Vendor Portal
-                            </span>
-                        </div>
+                        <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-primary dark:text-brand-cyan">
+                            Vendor Portal
+                        </span>
                     )}
                 </Link>
             </div>
@@ -95,8 +87,8 @@ export function VendorSidebar({ collapsed, onToggle }: VendorSidebarProps) {
                                         title={collapsed ? item.title : undefined}
                                         className={`group flex h-10 items-center rounded-lg text-sm font-medium transition-all ${collapsed ? "justify-center" : "gap-3 px-3"
                                             } ${isActive
-                                                ? "bg-[#2A6CE7] text-white shadow-sm shadow-blue-500/20"
-                                                : "text-slate-600 hover:bg-slate-100 hover:text-[#2A6CE7] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#26D9F0]"
+                                                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-blue-500/20"
+                                                : "text-slate-600 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:text-slate-300"
                                             }`}
                                     >
                                         <Icon className="h-[18px] w-[18px] shrink-0" />

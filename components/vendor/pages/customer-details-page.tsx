@@ -48,7 +48,7 @@ export function CustomerDetailsPage({ id }: { id: string }) {
                     <VendorCardHeader title="Contact Information" />
 
                     <CardContent className="space-y-4 text-sm">
-                        <div className="flex size-12 items-center justify-center rounded-2xl bg-[#2A6CE7] text-sm font-bold text-white">
+                        <div className="flex size-12 items-center justify-center rounded-2xl bg-brand-blue text-sm font-bold text-white">
                             {customer.name
                                 .split(" ")
                                 .map((part) => part[0])
@@ -56,19 +56,19 @@ export function CustomerDetailsPage({ id }: { id: string }) {
                         </div>
 
                         <p className="flex items-center gap-2">
-                            <Phone aria-hidden className="size-4 text-[#2A6CE7]" />
+                            <Phone aria-hidden className="size-4 text-primary" />
                             {customer.phone}
                         </p>
 
                         <p className="flex items-center gap-2 break-all">
-                            <Mail aria-hidden className="size-4 shrink-0 text-[#2A6CE7]" />
+                            <Mail aria-hidden className="size-4 shrink-0 text-primary" />
                             {customer.email}
                         </p>
 
                         <p className="flex items-start gap-2">
                             <MapPin
                                 aria-hidden
-                                className="mt-0.5 size-4 shrink-0 text-[#2A6CE7]"
+                                className="mt-0.5 size-4 shrink-0 text-primary"
                             />
                             {customer.address}
                         </p>

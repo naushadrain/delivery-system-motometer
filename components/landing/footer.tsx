@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 
 const columns = [
     {
@@ -63,18 +64,11 @@ const socialLinks = [
 
 export function Footer() {
     return (
-        <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#07111F]">
+        <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-brand-night">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
                 <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
                     <div>
-                        <div className="flex flex-col leading-none">
-                            <span className="text-lg font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                                MOTOMETER
-                            </span>
-                            <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
-                                Nepal
-                            </span>
-                        </div>
+                        <BrandLogo className="h-20 w-auto" />
 
                         <p className="mt-4 max-w-xs text-sm leading-6 text-slate-500 dark:text-slate-400">
                             Smart delivery management for modern businesses
@@ -87,7 +81,7 @@ export function Footer() {
                                     key={social.label}
                                     href={social.href}
                                     aria-label={social.label}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-[#2A6CE7] hover:text-[#2A6CE7] dark:border-slate-800 dark:text-slate-400 dark:hover:border-[#26D9F0] dark:hover:text-[#26D9F0]"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-brand-blue hover:text-primary dark:border-slate-800 dark:text-slate-400 dark:hover:border-brand-cyan dark:hover:text-brand-cyan"
                                 >
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                                         <path d={social.path} />
@@ -108,7 +102,7 @@ export function Footer() {
                                     <li key={link.label}>
                                         <Link
                                             href={link.href}
-                                            className="text-sm text-slate-500 transition-colors hover:text-[#2A6CE7] dark:text-slate-400 dark:hover:text-[#26D9F0]"
+                                            className="text-sm text-slate-500 transition-colors hover:text-primary dark:text-slate-400 dark:hover:text-brand-cyan"
                                         >
                                             {link.label}
                                         </Link>

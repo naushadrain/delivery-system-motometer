@@ -30,9 +30,9 @@ export function DetailTimeline({
                             <span
                                 className={cn(
                                     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
-                                    isDone && "bg-[#2A6CE7] text-white",
+                                    isDone && "bg-brand-blue text-white",
                                     isCurrent &&
-                                        "bg-[#2A6CE7]/10 text-[#2A6CE7] ring-2 ring-[#2A6CE7] dark:bg-[#2A6CE7]/20 dark:text-[#6BA5FF]",
+                                        "bg-brand-blue/10 text-primary ring-2 ring-brand-blue dark:bg-brand-blue/20 dark:text-brand-sky",
                                     !isDone &&
                                         !isCurrent &&
                                         "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
@@ -50,7 +50,7 @@ export function DetailTimeline({
                                     className={cn(
                                         "my-1 w-px flex-1",
                                         isDone
-                                            ? "bg-[#2A6CE7]"
+                                            ? "bg-brand-blue"
                                             : "bg-slate-200 dark:bg-slate-700"
                                     )}
                                 />

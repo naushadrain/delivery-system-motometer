@@ -67,7 +67,7 @@ export function ConfirmationDialog({
                                 <Button variant="destructive" onClick={onConfirm} />
                             ) : (
                                 <Button
-                                    className="bg-[#2A6CE7] text-white hover:bg-[#1F5AC9]"
+                                    className="bg-brand-blue text-white hover:bg-brand-blue-hover"
                                     onClick={onConfirm}
                                 />
                             )

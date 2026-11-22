@@ -20,7 +20,7 @@ export function Contact() {
     }
 
     return (
-        <section id="contact" className="bg-slate-50 dark:bg-[#0B1628]">
+        <section id="contact" className="bg-slate-50 dark:bg-brand-panel">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
                 <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                     Let&apos;s Build Better Deliveries Together
@@ -34,7 +34,7 @@ export function Contact() {
 
                 <div className="mt-12 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
                     {/* Form */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-card">
                         <form onSubmit={handleSubmit} className="space-y-5">
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <div className="space-y-1.5">
@@ -98,7 +98,7 @@ export function Contact() {
                             <Button
                                 type="submit"
                                 size="lg"
-                                className="h-11 w-full bg-[#2A6CE7] px-6 font-semibold hover:bg-[#1F5AC9] sm:w-auto"
+                                className="h-11 w-full px-6 font-semibold sm:w-auto"
                             >
                                 Send Inquiry
                             </Button>
@@ -109,7 +109,7 @@ export function Contact() {
                     <div className="space-y-6">
                         <div className="flex items-start gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
-                                <MapPin className="h-5 w-5 text-[#2A6CE7]" />
+                                <MapPin className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -123,7 +123,7 @@ export function Contact() {
 
                         <div className="flex items-start gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
-                                <Phone className="h-5 w-5 text-[#2A6CE7]" />
+                                <Phone className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -137,7 +137,7 @@ export function Contact() {
 
                         <div className="flex items-start gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
-                                <Mail className="h-5 w-5 text-[#2A6CE7]" />
+                                <Mail className="h-5 w-5 text-primary" />
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">

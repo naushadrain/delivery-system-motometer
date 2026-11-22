@@ -53,9 +53,9 @@ export function DeliveryDetailsPage({ id }: { id: string }) {
             <div className="grid gap-6 lg:grid-cols-3">
                 <div className="space-y-6 lg:col-span-2">
                     <VendorCard>
-                        <CardContent className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#0B1628]">
+                        <CardContent className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-brand-panel">
                             <div className="rounded-full bg-white p-3 shadow dark:bg-slate-800">
-                                <MapPin aria-hidden className="size-8 text-[#2A6CE7]" />
+                                <MapPin aria-hidden className="size-8 text-primary" />
                             </div>
 
                             <p className="font-medium">Live map preview</p>
@@ -97,7 +97,7 @@ export function DeliveryDetailsPage({ id }: { id: string }) {
                             <p className="font-semibold">{delivery.rider}</p>
 
                             <p className="flex items-center gap-2">
-                                <Phone aria-hidden className="size-4 text-[#2A6CE7]" />
+                                <Phone aria-hidden className="size-4 text-primary" />
                                 {delivery.riderPhone}
                             </p>
 
@@ -114,7 +114,7 @@ export function DeliveryDetailsPage({ id }: { id: string }) {
                             <p className="font-semibold">{delivery.customer}</p>
 
                             <p className="flex items-center gap-2">
-                                <Phone aria-hidden className="size-4 text-[#2A6CE7]" />
+                                <Phone aria-hidden className="size-4 text-primary" />
                                 {delivery.customerPhone}
                             </p>
                         </CardContent>

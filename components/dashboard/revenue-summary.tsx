@@ -20,7 +20,7 @@ function BarChart({ data }: { data: { label: string; value: number }[] }) {
                 <div key={point.label} className="flex flex-1 flex-col items-center gap-2">
                     <div className="flex h-32 w-full items-end">
                         <div
-                            className="w-full rounded-t-md bg-gradient-to-t from-[#123A9C] to-[#26D9F0] transition-all"
+                            className="w-full rounded-t-md bg-gradient-to-t from-brand-navy to-brand-cyan transition-all"
                             style={{ height: `${(point.value / max) * 100}%` }}
                         />
                     </div>
@@ -36,7 +36,7 @@ function BarChart({ data }: { data: { label: string; value: number }[] }) {
 
 export function RevenueSummary() {
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 dark:bg-green-500/10">

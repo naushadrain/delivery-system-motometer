@@ -19,7 +19,7 @@ export function VendorShell({ children }: { children: React.ReactNode }) {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
-        <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-[#0B1220]">
+        <div className="flex h-screen overflow-hidden bg-background">
             {/* Desktop sidebar */}
             <VendorSidebar
                 collapsed={collapsed}

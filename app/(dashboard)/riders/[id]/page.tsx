@@ -96,7 +96,7 @@ export default async function RiderDetailPage({
                     value={String(deliveries.length)}
                     icon={Truck}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Completed"

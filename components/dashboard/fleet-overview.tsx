@@ -22,7 +22,7 @@ export function FleetOverview() {
     ];
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <div>
@@ -32,7 +32,7 @@ export function FleetOverview() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="text-[#2A6CE7]" render={<Link href="/vehicles" />}>
+                    <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/vehicles" />}>
                         View all
                         <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>

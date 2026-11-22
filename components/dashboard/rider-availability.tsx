@@ -8,7 +8,7 @@ import { riders } from "@/lib/mock-data";
 
 const statusDot: Record<string, string> = {
     Available: "bg-green-500",
-    "On Delivery": "bg-[#2A6CE7]",
+    "On Delivery": "bg-brand-blue",
     Offline: "bg-slate-400",
 };
 
@@ -19,7 +19,7 @@ export function RiderAvailability() {
     const offline = riders.filter((r) => r.status === "Offline").length;
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <div>
@@ -32,7 +32,7 @@ export function RiderAvailability() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="text-[#2A6CE7]" render={<Link href="/riders" />}>
+                    <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/riders" />}>
                         View all
                         <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>
@@ -44,7 +44,7 @@ export function RiderAvailability() {
                     {riders.slice(0, 4).map((rider) => (
                         <div key={rider.id} className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#123A9C] to-[#26D9F0] text-xs font-bold text-white">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-navy to-brand-cyan text-xs font-bold text-white">
                                     {rider.initials}
                                 </div>
 

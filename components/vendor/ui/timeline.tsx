@@ -21,7 +21,7 @@ export function Timeline({
                 return (
                     <div className="flex gap-3" key={step}>
                         <span
-                            className={`mt-1 size-3 rounded-full ${isDone ? "bg-[#2A6CE7]" : "bg-muted"}`}
+                            className={`mt-1 size-3 rounded-full ${isDone ? "bg-brand-blue" : "bg-muted"}`}
                         />
 
                         <div>

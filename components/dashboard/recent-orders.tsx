@@ -32,7 +32,7 @@ export function RecentOrders() {
     }, [search, status]);
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E] xl:col-span-2">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card xl:col-span-2">
             <CardHeader>
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
@@ -45,7 +45,7 @@ export function RecentOrders() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="w-fit text-[#2A6CE7] hover:text-[#1F5AC9]" render={<Link href="/orders" />}>
+                    <Button variant="ghost" size="sm" className="w-fit text-primary hover:text-primary" render={<Link href="/orders" />}>
                         View all
                         <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>
@@ -90,7 +90,7 @@ export function RecentOrders() {
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                                <ShoppingBag className="h-4 w-4 text-[#2A6CE7]" />
+                                                <ShoppingBag className="h-4 w-4 text-primary" />
                                             </div>
 
                                             <span className="font-semibold text-slate-900 dark:text-white">

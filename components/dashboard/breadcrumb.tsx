@@ -21,12 +21,12 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
                     {crumb.href ? (
                         <Link
                             href={crumb.href}
-                            className="transition-colors hover:text-[#2A6CE7] dark:hover:text-[#26D9F0]"
+                            className="transition-colors hover:text-primary dark:hover:text-brand-cyan"
                         >
                             {crumb.label}
                         </Link>
                     ) : (
-                        <span className="text-[#2A6CE7] dark:text-[#26D9F0]">
+                        <span className="text-primary dark:text-brand-cyan">
                             {crumb.label}
                         </span>
                     )}

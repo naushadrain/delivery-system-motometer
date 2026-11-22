@@ -5,11 +5,11 @@ import { areaStats } from "@/lib/mock-data";
 
 export function DeliveryAreas() {
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-500/10">
-                        <MapPin className="h-5 w-5 text-[#2A6CE7]" />
+                        <MapPin className="h-5 w-5 text-primary" />
                     </div>
 
                     <div>

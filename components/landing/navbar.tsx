@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,13 +25,8 @@ const navLinks = [
 
 function Logo() {
     return (
-        <Link href="#home" className="flex flex-col leading-none">
-            <span className="text-lg font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                BAK
-            </span>
-            <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
-                Nepal
-            </span>
+        <Link href="#home">
+            <BrandLogo className="h-11 w-auto" />
         </Link>
     );
 }
@@ -49,7 +45,7 @@ export function Navbar() {
         <header
             className={`sticky top-0 z-50 w-full transition-all ${
                 scrolled
-                    ? "border-b border-slate-200 bg-white/80 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-[#07111F]/80"
+                    ? "border-b border-slate-200 bg-white/80 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-brand-night/80"
                     : "border-b border-transparent bg-transparent"
             }`}
         >
@@ -61,7 +57,7 @@ export function Navbar() {
                         <a
                             key={link.href}
                             href={link.href}
-                            className="text-sm font-medium text-slate-600 transition-colors hover:text-[#2A6CE7] dark:text-slate-300 dark:hover:text-[#26D9F0]"
+                            className="text-sm font-medium text-slate-600 transition-colors hover:text-primary dark:text-slate-300 dark:hover:text-brand-cyan"
                         >
                             {link.label}
                         </a>
@@ -73,7 +69,7 @@ export function Navbar() {
                         Login
                     </Button>
 
-                    <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]" render={<Link href="/login" />}>
+                    <Button render={<Link href="/login" />}>
                         Get Started
                     </Button>
                 </div>
@@ -98,7 +94,7 @@ export function Navbar() {
                                 <a
                                     key={link.href}
                                     href={link.href}
-                                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-[#2A6CE7] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#26D9F0]"
+                                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-cyan"
                                 >
                                     {link.label}
                                 </a>
@@ -109,7 +105,7 @@ export function Navbar() {
                                     Login
                                 </Button>
 
-                                <Button className="bg-[#2A6CE7] hover:bg-[#1F5AC9]" render={<Link href="/login" />}>
+                                <Button render={<Link href="/login" />}>
                                     Get Started
                                 </Button>
                             </div>

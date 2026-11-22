@@ -43,7 +43,7 @@ export default function RidersPage() {
                 subtitle="Track rider availability, vehicles and performance."
                 actions={
                     <Button
-                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        className="bg-brand-blue hover:bg-brand-blue-hover"
                         render={<Link href="/riders/add" />}
                     >
                         <Plus className="mr-2 h-4 w-4" />
@@ -58,7 +58,7 @@ export default function RidersPage() {
                     value={String(total)}
                     icon={Users}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Available"
@@ -83,7 +83,7 @@ export default function RidersPage() {
                 />
             </div>
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-4 pt-1">
                     <ListToolbar
                         search={search}
@@ -117,7 +117,7 @@ export default function RidersPage() {
                                     <tr key={rider.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-[#2A6CE7] dark:bg-blue-500/10 dark:text-[#26D9F0]">
+                                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-primary dark:bg-blue-500/10 dark:text-brand-cyan">
                                                     {rider.initials}
                                                 </div>
                                                 <span className="font-medium text-slate-900 dark:text-white">

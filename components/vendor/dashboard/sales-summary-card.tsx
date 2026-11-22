@@ -11,6 +11,6 @@ export function SalesSummaryCard({ sales, salesByDay }: { sales: { today: number
     return <VendorCard><VendorCardHeader title="Sales Summary" subtitle="Performance across your store" />
         <CardContent><div className="grid grid-cols-2 gap-4">{totals.map((total) => <div key={total.label}><p className="text-xs text-muted-foreground">{total.label}</p><p className="font-bold tabular-nums">{formatNpr(total.value)}</p></div>)}</div>
             <p className="mt-6 text-xs font-medium text-muted-foreground">Last 7 days</p>
-            <BarChart points={salesByDay} formatValue={formatNpr} className="mt-2 h-28" barClassName="bg-[#2A6CE7]/80" />
+            <BarChart points={salesByDay} formatValue={formatNpr} className="mt-2 h-28" />
         </CardContent></VendorCard>;
 }

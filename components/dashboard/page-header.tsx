@@ -12,7 +12,7 @@ export function PageHeader({
     return (
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <p className="text-sm font-medium text-[#2A6CE7] dark:text-[#26D9F0]">
+                <p className="text-sm font-medium text-primary dark:text-brand-cyan">
                     {eyebrow}
                 </p>
 

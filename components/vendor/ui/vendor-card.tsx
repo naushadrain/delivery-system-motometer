@@ -14,7 +14,7 @@ export function VendorCard({
     return (
         <Card
             className={cn(
-                "border-slate-200 dark:border-slate-800 dark:bg-[#111C2E]",
+                "border-slate-200 dark:border-slate-800 dark:bg-card",
                 className
             )}
             {...props}

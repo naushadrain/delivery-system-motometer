@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 import { ArrowRight, Loader2, Store, Upload } from "lucide-react";
 
@@ -125,12 +125,12 @@ export default function VendorRegisterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 dark:bg-[#0B1220]">
+    <main className="min-h-screen bg-slate-50 py-10 dark:bg-background">
       <div className="mx-auto w-full max-w-3xl px-4">
         <div className="mb-8 flex flex-col items-center text-center">
-          {/* <Image src="/logo.jpeg" alt="BAK Capitals Nepal" width={200} height={100} className="h-auto w-[170px] object-contain" priority /> */}
+          <BrandLogo className="h-20 w-auto" />
 
-          <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-[#2A6CE7] dark:text-[#26D9F0]">
+          <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-primary dark:text-brand-cyan">
             Become a Vendor
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -144,7 +144,7 @@ export default function VendorRegisterPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#111C2E] sm:p-8"
+          className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-card sm:p-8"
         >
           <section className="space-y-4">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -212,7 +212,7 @@ export default function VendorRegisterPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-11 w-full bg-[#2A6CE7] font-semibold text-white shadow-sm transition-all hover:bg-[#1F5AC9] disabled:opacity-70"
+            className="h-11 w-full font-semibold shadow-sm transition-all disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
@@ -230,7 +230,7 @@ export default function VendorRegisterPage() {
 
           <p className="text-center text-xs text-slate-500 dark:text-slate-400">
             Already have an account?{" "}
-            <Link href="/login" className="font-medium text-[#2A6CE7] hover:underline dark:text-[#26D9F0]">
+            <Link href="/login" className="font-medium text-primary hover:underline dark:text-brand-cyan">
               Sign in
             </Link>
           </p>

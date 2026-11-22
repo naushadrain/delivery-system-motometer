@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
@@ -54,20 +55,13 @@ export function VendorMobileSidebar({
             <aside
                 id="vendor-mobile-navigation"
                 aria-label="Vendor navigation"
-                className={`absolute inset-y-0 left-0 flex w-[280px] flex-col bg-white shadow-2xl transition-transform duration-200 dark:bg-[#0F172A] ${open ? "translate-x-0" : "-translate-x-full"}`}
+                className={`absolute inset-y-0 left-0 flex w-[280px] flex-col bg-white shadow-2xl transition-transform duration-200 dark:bg-sidebar ${open ? "translate-x-0" : "-translate-x-full"}`}
             >
                 <div className="relative border-b border-slate-200 p-4 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#123A9C] via-[#2A6CE7] to-[#26D9F0]">
-                            <span className="text-base font-black text-white">M</span>
-                        </span>
-                        <span className="flex flex-col leading-none">
-                            <span className="text-sm font-extrabold tracking-tight text-[#123A9C] dark:text-white">
-                                MOTOMETER
-                            </span>
-                            <span className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.28em] text-[#2A6CE7] dark:text-[#26D9F0]">
-                                Vendor Portal
-                            </span>
+                        <BrandLogo className="h-12 w-auto" />
+                        <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-primary dark:text-brand-cyan">
+                            Vendor Portal
                         </span>
                     </div>
                     <button
@@ -102,8 +96,8 @@ export function VendorMobileSidebar({
                                             href={item.href}
                                             onClick={() => onOpenChange(false)}
                                             className={`group flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all ${isActive
-                                                    ? "bg-[#2A6CE7] text-white"
-                                                    : "text-slate-600 hover:bg-slate-100 hover:text-[#2A6CE7] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#26D9F0]"
+                                                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                                                    : "text-slate-600 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:text-slate-300"
                                                 }`}
                                         >
                                             <Icon className="h-[18px] w-[18px] shrink-0" />

@@ -37,7 +37,7 @@ export function BarChart({
                                 height: `${Math.max((point.value / max) * 100, 4)}%`,
                             }}
                             className={cn(
-                                "w-full rounded-t bg-[#2A6CE7] transition-colors hover:bg-[#1F5AC9]",
+                                "w-full rounded-t bg-chart-1 transition-colors hover:bg-chart-2",
                                 barClassName
                             )}
                         />

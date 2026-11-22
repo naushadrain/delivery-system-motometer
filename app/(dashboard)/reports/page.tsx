@@ -32,7 +32,7 @@ export default function ReportsPage() {
             <div className="grid gap-6 xl:grid-cols-2">
                 <DeliveryPerformance />
 
-                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+                <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                     <CardHeader>
                         <CardTitle className="text-base">Top Vendors</CardTitle>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

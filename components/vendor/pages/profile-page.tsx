@@ -62,7 +62,7 @@ function StoreIdentity() {
     return (
         <VendorCard className="max-w-4xl">
             <CardContent className="flex flex-wrap items-center gap-4 p-6">
-                <div className="flex size-16 items-center justify-center rounded-2xl bg-[#2A6CE7] text-xl font-bold text-white">
+                <div className="flex size-16 items-center justify-center rounded-2xl bg-brand-blue text-xl font-bold text-white">
                     {initials}
                 </div>
 

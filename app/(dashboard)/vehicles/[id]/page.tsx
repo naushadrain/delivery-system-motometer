@@ -82,7 +82,7 @@ export default async function VehicleDetailPage({
                             Edit Vehicle
                         </Button>
 
-                        <Button className="h-9 bg-[#2A6CE7] hover:bg-[#1F5AC9]">
+                        <Button className="h-9 bg-brand-blue hover:bg-brand-blue-hover">
                             <Wrench className="h-4 w-4" />
                             Log Service
                         </Button>
@@ -96,7 +96,7 @@ export default async function VehicleDetailPage({
                     value={vehicle.type}
                     icon={Truck}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Assigned Rider"

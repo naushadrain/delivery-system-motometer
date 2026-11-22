@@ -15,7 +15,7 @@ const serviceAreas = [
 
 export function NepalSection() {
     return (
-        <section className="bg-white dark:bg-[#07111F]">
+        <section className="bg-white dark:bg-brand-night">
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
                 <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                     Built for Nepal. Starting with Kathmandu.

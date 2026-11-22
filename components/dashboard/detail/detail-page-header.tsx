@@ -47,7 +47,7 @@ export function DetailPageHeader({
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-center gap-4">
                     {initials && (
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#2A6CE7]/10 text-sm font-bold text-[#2A6CE7] dark:bg-[#2A6CE7]/15 dark:text-[#6BA5FF]">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-blue/10 text-sm font-bold text-primary dark:bg-brand-blue/15 dark:text-brand-sky">
                             {initials}
                         </span>
                     )}

@@ -50,7 +50,7 @@ export default function DeliveriesPage() {
                 subtitle="Track every delivery from pickup to drop-off."
                 actions={
                     <Button
-                        className="bg-[#2A6CE7] hover:bg-[#1F5AC9]"
+                        className="bg-brand-blue hover:bg-brand-blue-hover"
                         render={<Link href="/deliveries/add" />}
                     >
                         <Plus className="mr-2 h-4 w-4" />
@@ -79,7 +79,7 @@ export default function DeliveriesPage() {
                     value={String(onTheWay)}
                     icon={Navigation}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Delivered"
@@ -103,7 +103,7 @@ export default function DeliveriesPage() {
                 </TabsList>
             </Tabs>
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-4 pt-1">
                     <ListToolbar
                         search={search}
@@ -146,7 +146,7 @@ export default function DeliveriesPage() {
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                className="h-7 px-2 text-xs text-[#2A6CE7]"
+                                                className="h-7 px-2 text-xs text-primary"
                                                 render={<Link href={`/deliveries/${delivery.id}`} />}
                                             >
                                                 Track

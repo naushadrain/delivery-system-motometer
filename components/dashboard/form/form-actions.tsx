@@ -26,7 +26,7 @@ export function FormActions({
     loading?: boolean;
 }) {
     return (
-        <div className="sticky bottom-0 z-10 rounded-xl border border-slate-200 bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-[#111C2E]/90">
+        <div className="sticky bottom-0 z-10 rounded-xl border border-slate-200 bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-card/90">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {note && (
                     <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
@@ -59,7 +59,7 @@ export function FormActions({
                     <Button
                         type="submit"
                         disabled={loading}
-                        className="h-10 w-full bg-[#2A6CE7] hover:bg-[#1F5AC9] focus-visible:ring-[#2A6CE7]/30 sm:w-auto"
+                        className="h-10 w-full bg-brand-blue hover:bg-brand-blue-hover focus-visible:ring-brand-blue/30 sm:w-auto"
                     >
                         {loading ? (
                             <>

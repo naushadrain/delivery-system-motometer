@@ -49,7 +49,7 @@ export default function CustomersPage() {
                     value={String(total)}
                     icon={Users}
                     iconBg="bg-blue-50 dark:bg-blue-500/10"
-                    iconColor="text-[#2A6CE7]"
+                    iconColor="text-primary"
                 />
                 <StatCard
                     title="Active"
@@ -74,7 +74,7 @@ export default function CustomersPage() {
                 />
             </div>
 
-            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
                 <CardContent className="space-y-4 pt-1">
                     <ListToolbar
                         search={search}

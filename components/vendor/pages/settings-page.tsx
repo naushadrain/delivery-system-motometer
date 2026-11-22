@@ -85,7 +85,7 @@ function NotificationToggles() {
                     <input
                         type="checkbox"
                         defaultChecked
-                        className="size-4 accent-[#2A6CE7]"
+                        className="size-4 accent-brand-blue"
                     />
                 </label>
             ))}

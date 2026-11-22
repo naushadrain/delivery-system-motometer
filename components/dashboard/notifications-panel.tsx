@@ -17,7 +17,7 @@ export function NotificationsPanel() {
     const unread = notifications.filter((n) => !n.read).length;
 
     return (
-        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-[#111C2E]">
+        <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-card">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <div>
@@ -27,7 +27,7 @@ export function NotificationsPanel() {
                         </p>
                     </div>
 
-                    <Button variant="ghost" size="sm" className="text-[#2A6CE7]" render={<Link href="/notifications" />}>
+                    <Button variant="ghost" size="sm" className="text-primary" render={<Link href="/notifications" />}>
                         View all
                     </Button>
                 </div>
@@ -44,7 +44,7 @@ export function NotificationsPanel() {
                                 className="flex items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60"
                             >
                                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                                    <Icon className="h-4 w-4 text-[#2A6CE7]" />
+                                    <Icon className="h-4 w-4 text-primary" />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function NotificationsPanel() {
                                 </div>
 
                                 {!notification.read && (
-                                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2A6CE7]" />
+                                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue" />
                                 )}
                             </div>
                         );
