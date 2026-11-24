@@ -1,125 +1,48 @@
-import { MapPin, Phone } from "lucide-react";
-
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { getDeliveryById } from "@/lib/vendor-data";
-import {
-    DetailField,
-    PageTitle,
-    Timeline,
-    VendorCard,
-    VendorCardHeader,
-    VendorStatus,
-} from "@/components/vendor/ui";
+import { DetailField, PageTitle, VendorCard, VendorCardHeader, VendorStatus } from "@/components/vendor/ui";
+import { deliveryStatusLabels, deliveryVehicleLabel, formatDeliveryDate, type VendorDelivery } from "@/lib/vendor-delivery-data";
+import { formatNpr } from "@/lib/vendor-data";
 
-const TIMELINE_STEPS = [
-    "Request Created",
-    "Rider Assigned",
-    "Pickup Confirmed",
-    "Picked Up",
-    "On the Way",
-    "Delivered",
-];
-
-/** How far through `TIMELINE_STEPS` a delivery with the given status has got. */
-function completedSteps(status: string): number {
-    const reached: Record<string, number> = {
-        Pending: 1,
-        Assigned: 2,
-        "On the Way": 5,
-        Delivered: 6,
-        Cancelled: 1,
-    };
-    return reached[status] ?? 1;
-}
-
-export function DeliveryDetailsPage({ id }: { id: string }) {
-    const delivery = getDeliveryById(id);
-
+export function DeliveryDetailsPage({ delivery }: { delivery: VendorDelivery }) {
     return (
         <>
             <PageTitle
-                title={delivery.id}
-                description={`Order ${delivery.orderId} · requested ${delivery.date}`}
+                title={`Delivery for ${delivery.orderNumber}`}
+                description={`Requested ${formatDeliveryDate(delivery.requestedAt)}`}
                 action={
-                    <div className="flex items-center gap-2">
-                        <VendorStatus value={delivery.status} />
-                        <Button>Track Delivery</Button>
-                        <Button variant="outline">Contact Rider</Button>
-                    </div>
+                    <Button variant="outline" render={<Link href="/vendor/deliveries" />}>
+                        <ArrowLeft aria-hidden="true" />
+                        Back to deliveries
+                    </Button>
                 }
             />
 
-            <div className="grid gap-6 lg:grid-cols-3">
-                <div className="space-y-6 lg:col-span-2">
-                    <VendorCard>
-                        <CardContent className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-brand-panel">
-                            <div className="rounded-full bg-white p-3 shadow dark:bg-slate-800">
-                                <MapPin aria-hidden className="size-8 text-primary" />
-                            </div>
-
-                            <p className="font-medium">Live map preview</p>
-                            <p className="text-xs text-muted-foreground">
-                                Route tracking arrives with the maps integration.
-                            </p>
-                        </CardContent>
-                    </VendorCard>
-
-                    <VendorCard>
-                        <VendorCardHeader title="Delivery Timeline" />
-
-                        <CardContent>
-                            <Timeline
-                                steps={TIMELINE_STEPS}
-                                completed={completedSteps(delivery.status)}
-                            />
-                        </CardContent>
-                    </VendorCard>
-                </div>
-
-                <div className="space-y-6">
-                    <VendorCard>
-                        <VendorCardHeader title="Route" />
-
-                        <CardContent className="space-y-4 text-sm">
-                            <DetailField label="Pickup">{delivery.pickup}</DetailField>
-                            <DetailField label="Destination">
-                                {delivery.destination}
-                            </DetailField>
-                            <DetailField label="ETA">{delivery.eta}</DetailField>
-                        </CardContent>
-                    </VendorCard>
-
-                    <VendorCard>
-                        <VendorCardHeader title="Rider" />
-
-                        <CardContent className="space-y-3 text-sm">
-                            <p className="font-semibold">{delivery.rider}</p>
-
-                            <p className="flex items-center gap-2">
-                                <Phone aria-hidden className="size-4 text-primary" />
-                                {delivery.riderPhone}
-                            </p>
-
-                            <p className="text-muted-foreground">
-                                {delivery.vehicle} · {delivery.vehicleNumber}
-                            </p>
-                        </CardContent>
-                    </VendorCard>
-
-                    <VendorCard>
-                        <VendorCardHeader title="Customer" />
-
-                        <CardContent className="space-y-3 text-sm">
-                            <p className="font-semibold">{delivery.customer}</p>
-
-                            <p className="flex items-center gap-2">
-                                <Phone aria-hidden className="size-4 text-primary" />
-                                {delivery.customerPhone}
-                            </p>
-                        </CardContent>
-                    </VendorCard>
-                </div>
+            <div className="grid gap-4 lg:grid-cols-3">
+                <VendorCard>
+                    <VendorCardHeader title="Route" />
+                    <CardContent className="space-y-4 text-sm">
+                        <DetailField label="Pickup">{delivery.pickup}</DetailField>
+                        <DetailField label="Destination">{delivery.destination ?? "Not specified"}</DetailField>
+                    </CardContent>
+                </VendorCard>
+                <VendorCard>
+                    <VendorCardHeader title="Delivery details" />
+                    <CardContent className="space-y-4 text-sm">
+                        <DetailField label="Status"><VendorStatus value={deliveryStatusLabels[delivery.status]} /></DetailField>
+                        <DetailField label="Vehicle">{deliveryVehicleLabel(delivery.vehicle)}</DetailField>
+                        <DetailField label="Delivery fee">{formatNpr(delivery.fee)}</DetailField>
+                    </CardContent>
+                </VendorCard>
+                <VendorCard>
+                    <VendorCardHeader title="Customer" />
+                    <CardContent className="space-y-4 text-sm">
+                        <DetailField label="Name">{delivery.customer}</DetailField>
+                        <DetailField label="Phone">{delivery.customerPhone}</DetailField>
+                    </CardContent>
+                </VendorCard>
             </div>
         </>
     );

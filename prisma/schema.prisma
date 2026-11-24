@@ -56,6 +56,7 @@ model User {
   role           Role     @relation(fields: [roleId], references: [id])
   phone          String?
   isActive       Boolean  @default(true)
+  emailVerificationPending Boolean @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -71,6 +72,13 @@ enum VendorStatus {
   ACTIVE
   SUSPENDED
   REJECTED
+}
+
+model VendorRegistrationLimit {
+  deviceId String     @id @db.Uuid
+  attempts DateTime[] @db.Timestamptz(3)
+
+  @@map("vendor_registration_limits")
 }
 
 model Vendor {

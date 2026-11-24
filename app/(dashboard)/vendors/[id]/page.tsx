@@ -331,13 +331,13 @@ export default function VendorDetailPage() {
 
             <DetailCard
                 title="Logo & Documents"
-                description="Files uploaded during onboarding, stored on Cloudinary."
+                description="Files uploaded during onboarding."
                 icon={ImageIcon}
             >
                 <div className="space-y-4">
                     {vendor.logoUrl && (
                         <div className="flex items-center gap-3">
-                            {/* eslint-disable-next-line @next/next/no-img-element -- remote Cloudinary asset, not a local/optimizable one */}
+                            {/* eslint-disable-next-line @next/next/no-img-element -- load the signed file directly */}
                             <img
                                 src={vendor.logoUrl}
                                 alt={`${vendor.businessName} logo`}

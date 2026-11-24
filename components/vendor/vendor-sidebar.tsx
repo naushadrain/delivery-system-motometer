@@ -1,25 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { VendorLogo } from "./vendor-logo";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
-import { vendorNavGroups } from "@/components/vendor/vendor-nav";
-import { vendorProfile } from "@/lib/vendor-data";
+import { VendorNavLinks } from "./vendor-nav-links";
 import { clearStoredAuth } from "@/lib/auth-client";
 
-interface VendorSidebarProps {
-    collapsed: boolean;
-    onToggle: () => void;
-}
-
-export function VendorSidebar({ collapsed, onToggle }: VendorSidebarProps) {
-    const pathname = usePathname();
+export function VendorSidebar({ collapsed }: { collapsed: boolean }) {
     const router = useRouter();
 
     const handleLogout = async () => {
@@ -39,106 +32,37 @@ export function VendorSidebar({ collapsed, onToggle }: VendorSidebarProps) {
 
     return (
         <aside
-            className={`hidden h-screen shrink-0 border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-sidebar lg:flex lg:flex-col ${collapsed ? "w-[76px]" : "w-[264px]"
-                }`}
+            id="vendor-desktop-navigation"
+            className={`hidden h-screen shrink-0 border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-sidebar lg:flex lg:flex-col ${collapsed ? "w-[68px]" : "w-[264px]"}`}
         >
             {/* Logo */}
-            <div
-                className={`flex h-16 w-full items-center ${collapsed ? "justify-center" : "px-5"
-                    }`}
-            >
+            <div className={`flex h-16 shrink-0 items-center ${collapsed ? "justify-center" : "px-5"}`}>
                 <Link
                     href="/vendor/dashboard"
                     className="flex items-center gap-2"
                 >
-                    <BrandLogo className={collapsed ? "h-10 w-auto" : "h-12 w-auto"} />
-
-                    {!collapsed && (
-                        <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-primary dark:text-brand-cyan">
-                            Vendor Portal
-                        </span>
-                    )}
+                    <VendorLogo compact={collapsed} />
+                    <span className={collapsed ? "sr-only" : "text-[9px] font-bold uppercase tracking-[0.28em] text-primary dark:text-brand-cyan"}>
+                        Vendor Portal
+                    </span>
                 </Link>
             </div>
 
             <Separator />
 
-            {/* Navigation */}
-            <div className="flex-1 overflow-y-auto px-3 py-4">
-                {vendorNavGroups.map((group, groupIndex) => (
-                    <div key={group.label ?? `group-${groupIndex}`} className={groupIndex > 0 ? "mt-5" : ""}>
-                        {!collapsed && group.label && (
-                            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                {group.label}
-                            </p>
-                        )}
-
-                        <nav className="space-y-1">
-                            {group.items.map((item) => {
-                                const Icon = item.icon;
-                                const isActive =
-                                    pathname === item.href ||
-                                    pathname.startsWith(`${item.href}/`);
-
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        title={collapsed ? item.title : undefined}
-                                        className={`group flex h-10 items-center rounded-lg text-sm font-medium transition-all ${collapsed ? "justify-center" : "gap-3 px-3"
-                                            } ${isActive
-                                                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-blue-500/20"
-                                                : "text-slate-600 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:text-slate-300"
-                                            }`}
-                                    >
-                                        <Icon className="h-[18px] w-[18px] shrink-0" />
-                                        {!collapsed && <span>{item.title}</span>}
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                ))}
-            </div>
+            <VendorNavLinks collapsed={collapsed} />
 
             {/* Bottom */}
             <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-                {!collapsed && (
-                    <div className="mb-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                            Store Status
-                        </span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-green-600 dark:text-green-400">
-                            <span className="h-2 w-2 rounded-full bg-green-500" />
-                            {vendorProfile.storeStatus}
-                        </span>
-                    </div>
-                )}
-
-                <Button
-                    variant="ghost"
-                    onClick={onToggle}
-                    className={`w-full ${collapsed ? "justify-center" : "justify-between"}`}
-                >
-                    {!collapsed && (
-                        <span className="text-xs text-slate-500">Collapse Menu</span>
-                    )}
-                    {collapsed ? (
-                        <ChevronRight className="h-4 w-4" />
-                    ) : (
-                        <ChevronLeft className="h-4 w-4" />
-                    )}
-                </Button>
-
                 <ConfirmationDialog
                     trigger={
                         <Button
                             variant="ghost"
-                            className={`mt-1 w-full text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 ${collapsed ? "justify-center" : "justify-start gap-3"
-                                }`}
+                            title={collapsed ? "Logout" : undefined}
+                            className={`mt-1 w-full text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 ${collapsed ? "justify-center" : "justify-start gap-3"}`}
                         >
-                            <LogOut className="h-4 w-4" />
-                            {!collapsed && <span>Logout</span>}
+                            <LogOut className="h-4 w-4" aria-hidden="true" />
+                            <span className={collapsed ? "sr-only" : undefined}>Logout</span>
                         </Button>
                     }
                     title="Log out?"

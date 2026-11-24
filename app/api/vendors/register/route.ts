@@ -1,14 +1,12 @@
-import { NextResponse } from "next/server";
-import { signAuthToken } from "@/lib/auth";
-import { setAuthCookie } from "@/lib/auth-cookie";
+import type { NextRequest } from "next/server";
 import { splitFormData } from "@/lib/form-data";
 import {
   vendorFilesSchema,
   vendorRegisterFieldsSchema,
 } from "@/lib/validations/vendor";
 import { createVendorAccount, VendorError } from "@/lib/vendors";
-import { VendorStatus } from "@/lib/generated/prisma/client";
-import type { RoleName } from "@/lib/roles";
+import { Prisma, VendorStatus } from "@/lib/generated/prisma/client";
+import { registrationRetryAfter, vendorRegistrationDevice } from "@/lib/vendor-registration-limit";
 
 export const runtime = "nodejs";
 
@@ -21,7 +19,7 @@ export const runtime = "nodejs";
  *       Public endpoint for a business to register itself as a vendor.
  *       Accepts multipart/form-data with business fields plus an optional
  *       logo image and optional identity/registration documents, which are
- *       uploaded to Cloudinary. The vendor account is created with status
+ *       uploaded to Wasabi. The vendor account is created with status
  *       PENDING until reviewed by a super admin.
  *     tags: [Vendors]
  *     requestBody:
@@ -53,17 +51,43 @@ export const runtime = "nodejs";
  *               citizenshipDocument: { type: string, format: binary, description: "PNG/JPEG/WEBP/PDF, max 5MB" }
  *     responses:
  *       201:
- *         description: Vendor account created (status PENDING)
+ *         description: Vendor account created and awaiting approval
  *       400:
  *         description: Validation error (invalid/missing fields or files)
  *       409:
  *         description: An account with this email already exists
+ *       429:
+ *         description: This device reached five registration attempts in 24 hours
+ *       500:
+ *         description: Registration failed on the server
+ *       503:
+ *         description: Registration database is unavailable
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const device = vendorRegistrationDevice(request);
+  try {
+    const retryAfter = await registrationRetryAfter(device.id);
+    if (retryAfter > 0) {
+      return device.json({
+        code: "VENDOR_REGISTRATION_RATE_LIMITED",
+        message: "This device has reached the limit of 5 registration attempts in 24 hours.",
+        retryAfter,
+      }, {
+        status: 429,
+        headers: { "Retry-After": String(retryAfter) },
+      });
+    }
+  } catch (error) {
+    console.error("Vendor registration rate limit check failed:", error);
+    return device.json({
+      message: "Registration is temporarily unavailable. Please try again shortly.",
+    }, { status: 503 });
+  }
+
   const formData = await request.formData().catch(() => null);
 
   if (!formData) {
-    return Response.json({ message: "Expected multipart/form-data." }, { status: 400 });
+    return device.json({ message: "Expected multipart/form-data." }, { status: 400 });
   }
 
   const { fields, files } = splitFormData(formData);
@@ -72,7 +96,7 @@ export async function POST(request: Request) {
   const filesResult = vendorFilesSchema.safeParse(files);
 
   if (!fieldsResult.success || !filesResult.success) {
-    return Response.json(
+    return device.json(
       {
         message: "Validation failed.",
         errors: {
@@ -87,7 +111,7 @@ export async function POST(request: Request) {
   const { name, email, password, ...business } = fieldsResult.data;
 
   try {
-    const { user, vendor } = await createVendorAccount({
+    const { vendor } = await createVendorAccount({
       name,
       email,
       password,
@@ -96,22 +120,38 @@ export async function POST(request: Request) {
       status: VendorStatus.PENDING,
     });
 
-    const token = await signAuthToken({ sub: user.id, email: user.email, role: "VENDOR" as RoleName });
+    const uploads = {
+      logoUrl: vendor.logoUrl,
+      documents: vendor.documents.map(({ type, url }) => ({ type, url })),
+    };
 
-    const response = NextResponse.json(
-      {
-        token,
-        user: { id: user.id, name: user.name, email: user.email, role: "VENDOR" },
-        vendor,
-      },
-      { status: 201 },
-    );
-
-    return setAuthCookie(response, token);
+    return device.json({
+      uploads,
+      message: "Your registration is awaiting super-admin approval. You can sign in once it’s approved.",
+    }, { status: 201 });
   } catch (error) {
     if (error instanceof VendorError) {
-      return Response.json({ message: error.message }, { status: error.status });
+      return device.json({ message: error.message }, { status: error.status });
     }
-    throw error;
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return device.json({
+        code: "ACCOUNT_EXISTS",
+        message: "An account with this email already exists.",
+      }, { status: 409 });
+    }
+
+    console.error("Vendor registration failed:", error);
+    if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2021", "P2022"].includes(error.code)) {
+      return device.json({
+        code: "REGISTRATION_DATABASE_SCHEMA_OUTDATED",
+        message: "Registration is unavailable because the database migrations are incomplete.",
+      }, { status: 503 });
+    }
+
+    return device.json({
+      code: "VENDOR_REGISTRATION_FAILED",
+      message: "We couldn’t complete your registration. Please try again shortly.",
+    }, { status: 500 });
   }
 }

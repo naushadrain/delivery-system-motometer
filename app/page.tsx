@@ -17,10 +17,10 @@ import { Footer } from "@/components/landing/footer";
 
 export default function Home() {
     return (
-        <div className="flex min-h-screen flex-col overflow-x-hidden">
+        <div className="flex min-h-screen flex-col overflow-x-clip">
             <Navbar />
 
-            <main className="flex-1">
+            <main className="flex-1 [&>section[id]]:scroll-mt-22 sm:[&>section[id]]:scroll-mt-24">
                 <Hero />
                 <Stats />
                 <Problems />

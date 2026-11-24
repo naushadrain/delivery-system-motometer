@@ -5,34 +5,36 @@ import { useState } from "react";
 import { VendorSidebar } from "./vendor-sidebar";
 import { VendorMobileSidebar } from "./vendor-mobile-sidebar";
 import { VendorHeader } from "./vendor-header";
+import type { VendorStoreHours } from "./vendor-store-status";
 
 /**
  * Chrome around every vendor page: desktop sidebar, mobile drawer, header.
  *
- * This is the vendor portal's only layout-level Client Component. It owns the
- * two pieces of UI state that need the browser — whether the sidebar is
- * collapsed and whether the mobile drawer is open — and renders `children`
+ * Owns the desktop sidebar and mobile drawer state and renders `children`
  * straight through, so the pages it wraps stay Server Components.
  */
-export function VendorShell({ children }: { children: React.ReactNode }) {
-    const [collapsed, setCollapsed] = useState(false);
+export function VendorShell({ children, storeHours }: {
+    children: React.ReactNode;
+    storeHours: VendorStoreHours | null;
+}) {
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
         <div className="flex h-screen overflow-hidden bg-background">
             {/* Desktop sidebar */}
-            <VendorSidebar
-                collapsed={collapsed}
-                onToggle={() => setCollapsed((value) => !value)}
-            />
+            <VendorSidebar collapsed={sidebarCollapsed} />
 
             {/* Mobile drawer */}
             <VendorMobileSidebar open={mobileOpen} onOpenChange={setMobileOpen} />
 
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <VendorHeader
+                    sidebarCollapsed={sidebarCollapsed}
+                    onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
                     onMobileMenu={() => setMobileOpen(true)}
                     mobileMenuOpen={mobileOpen}
+                    storeHours={storeHours}
                 />
 
                 <main

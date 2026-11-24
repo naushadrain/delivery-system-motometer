@@ -5,6 +5,7 @@ import { Package, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DirectoryTablePagination } from "@/components/ui/directory-table";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { formatNpr } from "@/lib/vendor-data";
 import { authFetch } from "@/lib/auth-client";
@@ -58,9 +59,24 @@ export function ProductsPage({ query = "", status = ALL_STATUSES, products: init
 
     return <><PageTitle title="Products" description="Manage your store inventory, pricing and availability." action={<Button render={<Link href="/vendor/products/create" />}><Plus />Add Product</Button>} />
         <MetricGrid items={metrics} className="mb-6" />
-        <ListFilters action="/vendor/products" query={query} status={status} statuses={statuses} searchPlaceholder="Search by product, SKU or category..." />
-        <ResultCount shown={pageProducts.length} total={products.length} noun="products" />
-        <DataTableCard headers={COLUMNS} isEmpty={products.length === 0} emptyMessage="No products match these filters.">{pageProducts.map((product, index) => <TableRow key={product.id}><TableCell className="tabular-nums text-muted-foreground">{(currentPage - 1) * PAGE_SIZE + index + 1}</TableCell><TableCell><EntityLink href={`/vendor/products/${product.id}`}>{product.name}</EntityLink></TableCell><TableCell>{product.productType === "CUSTOMER_PROVIDED" ? "Customer-provided" : "Shop product"}</TableCell><TableCell>{product.sku || "—"}</TableCell><TableCell>{product.category}</TableCell><TableCell className="tabular-nums">{product.productType === "CUSTOMER_PROVIDED" ? "Not for sale" : formatNpr(product.price)}</TableCell><TableCell className="tabular-nums">{product.stock}</TableCell><TableCell><VendorStatus value={label(product.status)} /></TableCell><TableCell>{new Date(product.createdAt).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/products/${product.id}/edit`} />}>Edit</Button></TableCell></TableRow>)}</DataTableCard>
-        {products.length > PAGE_SIZE && <div className="mt-4 flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Page {currentPage} of {totalPages}</p><div className="flex gap-2"><Button type="button" variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><Button type="button" variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>Next</Button></div></div>}
+
+
+        <DataTableCard
+            headers={COLUMNS}
+            isEmpty={products.length === 0}
+            emptyMessage="No products match these filters."
+            toolbar={
+                <ListFilters action="/vendor/products" query={query} status={status} statuses={statuses} searchPlaceholder="Search by product, SKU or category...">
+                    {products.length <= PAGE_SIZE && <ResultCount shown={pageProducts.length} total={products.length} noun="products" />}
+                </ListFilters>
+            }
+            footer={products.length > PAGE_SIZE && (
+                <DirectoryTablePagination label="Product table pagination" page={currentPage} pageCount={totalPages} onPageChange={setPage}>
+                    Showing {(currentPage - 1) * PAGE_SIZE + 1}?{(currentPage - 1) * PAGE_SIZE + pageProducts.length} of {products.length} products
+                </DirectoryTablePagination>
+            )}
+        >
+            {pageProducts.map((product, index) => <TableRow key={product.id}><TableCell className="tabular-nums text-muted-foreground">{(currentPage - 1) * PAGE_SIZE + index + 1}</TableCell><TableCell><EntityLink href={`/vendor/products/${product.id}`}>{product.name}</EntityLink></TableCell><TableCell>{product.productType === "CUSTOMER_PROVIDED" ? "Customer-provided" : "Shop product"}</TableCell><TableCell>{product.sku || "—"}</TableCell><TableCell>{product.category}</TableCell><TableCell className="tabular-nums">{product.productType === "CUSTOMER_PROVIDED" ? "Not for sale" : formatNpr(product.price)}</TableCell><TableCell className="tabular-nums">{product.stock}</TableCell><TableCell><VendorStatus value={label(product.status)} /></TableCell><TableCell>{new Date(product.createdAt).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/products/${product.id}/edit`} />}>Edit</Button></TableCell></TableRow>)}
+        </DataTableCard>
     </>;
 }

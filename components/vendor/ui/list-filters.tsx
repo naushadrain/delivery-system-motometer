@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { DirectoryTableToolbar } from "@/components/ui/directory-table";
 import { Input } from "@/components/ui/input";
 import { ALL_STATUSES } from "@/lib/vendor-filters";
 import { NativeSelect } from "./form-field";
@@ -19,6 +20,7 @@ export function ListFilters({
     status,
     statuses,
     searchPlaceholder = "Search by name, ID or phone...",
+    children,
 }: {
     /** Route to submit back to, e.g. "/vendor/orders". */
     action: string;
@@ -29,50 +31,46 @@ export function ListFilters({
     /** Selectable statuses, without the "All" entry. */
     statuses: string[];
     searchPlaceholder?: string;
+    children?: React.ReactNode;
 }) {
     const isFiltered = query !== "" || status !== ALL_STATUSES;
 
     return (
-        <form
-            method="get"
-            action={action}
-            className="mb-4 flex flex-col gap-2 sm:flex-row"
-        >
-            <div className="relative flex-1">
-                <label htmlFor="list-search" className="sr-only">
-                    Search
-                </label>
-
-                <Search
-                    aria-hidden
-                    className="absolute left-3 top-2.5 size-4 text-muted-foreground"
-                />
-
-                <Input
-                    id="list-search"
-                    name="q"
-                    type="search"
-                    defaultValue={query}
-                    className="pl-9"
-                    placeholder={searchPlaceholder}
-                />
-            </div>
-
-            <NativeSelect
-                name="status"
-                aria-label="Filter by status"
-                defaultValue={status}
-                options={[ALL_STATUSES, ...statuses]}
-            />
-
-            <Button type="submit">Filter</Button>
-
-            {isFiltered && (
-                <Button variant="ghost" render={<Link href={action} />}>
-                    <X />
-                    Clear
-                </Button>
-            )}
+        <form method="get" action={action}>
+            <DirectoryTableToolbar
+                controls={
+                    <>
+                        <NativeSelect
+                            name="status"
+                            aria-label="Filter by status"
+                            defaultValue={status}
+                            options={[ALL_STATUSES, ...statuses]}
+                        />
+                        <Button type="submit" variant="outline" size="sm">Filter</Button>
+                        {isFiltered && (
+                            <Button variant="ghost" size="sm" render={<Link href={action} />}>
+                                <X aria-hidden="true" />
+                                Clear filters
+                            </Button>
+                        )}
+                    </>
+                }
+                search={
+                    <>
+                        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            name="q"
+                            type="search"
+                            defaultValue={query}
+                            aria-label="Search"
+                            className="pl-9"
+                            placeholder={searchPlaceholder}
+                        />
+                    </>
+                }
+            >
+                {children}
+            </DirectoryTableToolbar>
         </form>
     );
 }
@@ -91,7 +89,7 @@ export function ResultCount({
     noun: string;
 }) {
     return (
-        <p className="mb-3 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
             {shown === total
                 ? `${total} ${noun}`
                 : `Showing ${shown} of ${total} ${noun}`}

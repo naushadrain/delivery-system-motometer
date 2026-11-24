@@ -55,8 +55,19 @@ export function OrdersPage({ query = "", status = ALL_STATUSES }: { query?: stri
         <PageTitle title="Orders" description="Manage customer orders and prepare them for delivery." action={<div className="flex gap-2"><Button variant="outline"><Download />Export</Button><Button render={<Link href="/vendor/orders/create" />}><Plus />Create Order</Button></div>} />
         <MetricGrid items={metrics} columns="grid-cols-2 lg:grid-cols-5" className="mb-6" />
         <CreatedOrdersTable orders={allOrders} loading={loading} error={error} />
-        <ListFilters action="/vendor/orders" query={query} status={status} statuses={statuses} searchPlaceholder="Search by order ID, customer or phone..." />
-        <ResultCount shown={orders.length} total={allOrders.length} noun="orders" />
-        {error ? <p className="mb-3 text-sm text-destructive">{error}</p> : <DataTableCard headers={COLUMNS} isEmpty={!loading && orders.length === 0} emptyMessage="No orders match these filters.">{orders.map((order) => <TableRow key={order.id}><TableCell><EntityLink href={`/vendor/orders/${order.id}`}>{order.order_number}</EntityLink></TableCell><TableCell>{order.customer_name}</TableCell><TableCell>{order.item_count} items</TableCell><TableCell className="tabular-nums">{formatNpr(Number(order.total))}</TableCell><TableCell><VendorStatus value={orderLabel(order.payment_status)} /></TableCell><TableCell>{order.requires_delivery ? "Delivery" : "Pickup"}</TableCell><TableCell><VendorStatus value={orderLabel(order.order_status)} /></TableCell><TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/orders/${order.id}`} />}>View</Button></TableCell></TableRow>)}</DataTableCard>}
+
+
+        <DataTableCard
+            headers={COLUMNS}
+            isEmpty={Boolean(error) || orders.length === 0}
+            emptyMessage={error || (loading ? "Loading orders?" : "No orders match these filters.")}
+            toolbar={
+                <ListFilters action="/vendor/orders" query={query} status={status} statuses={statuses} searchPlaceholder="Search by order ID, customer or phone...">
+                    <ResultCount shown={orders.length} total={allOrders.length} noun="orders" />
+                </ListFilters>
+            }
+        >
+            {orders.map((order) => <TableRow key={order.id}><TableCell><EntityLink href={`/vendor/orders/${order.id}`}>{order.order_number}</EntityLink></TableCell><TableCell>{order.customer_name}</TableCell><TableCell>{order.item_count} items</TableCell><TableCell className="tabular-nums">{formatNpr(Number(order.total))}</TableCell><TableCell><VendorStatus value={orderLabel(order.payment_status)} /></TableCell><TableCell>{order.requires_delivery ? "Delivery" : "Pickup"}</TableCell><TableCell><VendorStatus value={orderLabel(order.order_status)} /></TableCell><TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/orders/${order.id}`} />}>View</Button></TableCell></TableRow>)}
+        </DataTableCard>
     </>;
 }

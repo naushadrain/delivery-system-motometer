@@ -1,6 +1,6 @@
 import prisma from "@/lib/dbconnect";
 import { hashPassword } from "@/lib/auth";
-import { uploadBufferToCloudinary } from "@/lib/cloudinary";
+import { deleteWasabiFile, uploadWasabiFile } from "@/lib/wasabi";
 import type { VendorBusinessFields, VendorFiles } from "@/lib/validations/vendor";
 import { VendorStatus } from "@/lib/generated/prisma/client";
 
@@ -11,10 +11,6 @@ export class VendorError extends Error {
     super(message);
     this.status = status;
   }
-}
-
-async function fileToBuffer(file: File): Promise<Buffer> {
-  return Buffer.from(await file.arrayBuffer());
 }
 
 const DOCUMENT_UPLOADS: Array<{ key: keyof VendorFiles; type: string }> = [
@@ -44,57 +40,68 @@ export async function createVendorAccount(params: {
     throw new VendorError("VENDOR role is not configured.", 500);
   }
 
-  const logo = params.files.logo
-    ? await uploadBufferToCloudinary(await fileToBuffer(params.files.logo), "vendors/logos")
-    : null;
-
-  const documentUploads: Array<{ type: string; url: string; publicId: string }> = [];
-  for (const { key, type } of DOCUMENT_UPLOADS) {
-    const file = params.files[key];
-    if (!file) continue;
-    const uploaded = await uploadBufferToCloudinary(await fileToBuffer(file), "vendors/documents");
-    documentUploads.push({ type, url: uploaded.url, publicId: uploaded.publicId });
-  }
-
   const passwordHash = await hashPassword(params.password);
+  const uploadedKeys: string[] = [];
 
-  return prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: {
-        name: params.name.trim(),
-        email,
-        password: passwordHash,
-        roleId: vendorRole.id,
-        phone: params.business.phone,
-      },
+  try {
+    const logo = params.files.logo
+      ? await uploadWasabiFile(params.files.logo, "logos")
+      : null;
+    if (logo) uploadedKeys.push(logo.publicId);
+
+    const documentUploads: Array<{ type: string; url: string; publicId: string }> = [];
+    for (const { key, type } of DOCUMENT_UPLOADS) {
+      const file = params.files[key];
+      if (!file) continue;
+      const uploaded = await uploadWasabiFile(file, "documents");
+      uploadedKeys.push(uploaded.publicId);
+      documentUploads.push({ type, url: uploaded.url, publicId: uploaded.publicId });
+    }
+
+    return await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name: params.name.trim(),
+          email,
+          password: passwordHash,
+          roleId: vendorRole.id,
+          phone: params.business.phone,
+        },
+      });
+
+      const vendor = await tx.vendor.create({
+        data: {
+          userId: user.id,
+          businessName: params.business.businessName,
+          ownerName: params.business.ownerName,
+          phone: params.business.phone,
+          address: params.business.address,
+          city: params.business.city,
+          district: params.business.district,
+          panVatNumber: params.business.panVatNumber,
+          businessRegistrationNo: params.business.businessRegistrationNo,
+          storeName: params.business.storeName,
+          storeAddress: params.business.storeAddress,
+          openingTime: params.business.openingTime,
+          closingTime: params.business.closingTime,
+          status: params.status,
+          logoUrl: logo?.url,
+          logoPublicId: logo?.publicId,
+          createdById: params.createdById,
+          documents: documentUploads.length
+            ? { createMany: { data: documentUploads } }
+            : undefined,
+        },
+        include: { documents: true },
+      });
+
+      return { user, vendor };
     });
-
-    const vendor = await tx.vendor.create({
-      data: {
-        userId: user.id,
-        businessName: params.business.businessName,
-        ownerName: params.business.ownerName,
-        phone: params.business.phone,
-        address: params.business.address,
-        city: params.business.city,
-        district: params.business.district,
-        panVatNumber: params.business.panVatNumber,
-        businessRegistrationNo: params.business.businessRegistrationNo,
-        storeName: params.business.storeName,
-        storeAddress: params.business.storeAddress,
-        openingTime: params.business.openingTime,
-        closingTime: params.business.closingTime,
-        status: params.status,
-        logoUrl: logo?.url,
-        logoPublicId: logo?.publicId,
-        createdById: params.createdById,
-        documents: documentUploads.length
-          ? { createMany: { data: documentUploads } }
-          : undefined,
-      },
-      include: { documents: true },
-    });
-
-    return { user, vendor };
-  });
+  } catch (error) {
+    const cleanup = await Promise.allSettled(uploadedKeys.map(deleteWasabiFile));
+    for (const result of cleanup) {
+      if (result.status === "rejected") console.error("Wasabi upload cleanup failed:", result.reason);
+    }
+    throw error;
+  }
 }

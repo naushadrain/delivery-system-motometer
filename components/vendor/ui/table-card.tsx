@@ -1,6 +1,4 @@
-import { CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { VendorCard } from "./vendor-card";
+import { DirectoryTablePanel } from "@/components/ui/directory-table";
 
 /** Edge-to-edge card wrapper for a full-width table. */
 export function TableCard({
@@ -11,8 +9,6 @@ export function TableCard({
     className?: string;
 }) {
     return (
-        <VendorCard className={cn("overflow-hidden", className)}>
-            <CardContent className="p-0">{children}</CardContent>
-        </VendorCard>
+        <DirectoryTablePanel className={className}>{children}</DirectoryTablePanel>
     );
 }

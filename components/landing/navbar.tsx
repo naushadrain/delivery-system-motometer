@@ -23,16 +23,17 @@ const navLinks = [
     { label: "Contact", href: "#contact" },
 ];
 
-function Logo() {
+function Logo({ onClick }: { onClick?: () => void }) {
     return (
-        <Link href="#home">
-            <BrandLogo className="h-11 w-auto" />
+        <Link href="#home" onClick={onClick}>
+            <BrandLogo className="h-14 w-auto sm:h-16" />
         </Link>
     );
 }
 
 export function Navbar() {
     const [scrolled, setScrolled] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 8);
@@ -43,13 +44,13 @@ export function Navbar() {
 
     return (
         <header
-            className={`sticky top-0 z-50 w-full transition-all ${
+            className={`sticky top-0 z-40 w-full shrink-0 border-b bg-card/95 backdrop-blur-md transition-shadow ${
                 scrolled
-                    ? "border-b border-slate-200 bg-white/80 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-brand-night/80"
-                    : "border-b border-transparent bg-transparent"
+                    ? "border-border shadow-sm"
+                    : "border-transparent"
             }`}
         >
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
                 <Logo />
 
                 <nav className="hidden items-center gap-7 lg:flex">
@@ -74,7 +75,7 @@ export function Navbar() {
                     </Button>
                 </div>
 
-                <Sheet>
+                <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                     <SheetTrigger
                         render={<Button variant="ghost" size="icon" className="lg:hidden" />}
                     >
@@ -87,13 +88,14 @@ export function Navbar() {
 
                         <div className="flex flex-col gap-1 p-5">
                             <div className="mb-4">
-                                <Logo />
+                                <Logo onClick={() => setMenuOpen(false)} />
                             </div>
 
                             {navLinks.map((link) => (
                                 <a
                                     key={link.href}
                                     href={link.href}
+                                    onClick={() => setMenuOpen(false)}
                                     className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-cyan"
                                 >
                                     {link.label}

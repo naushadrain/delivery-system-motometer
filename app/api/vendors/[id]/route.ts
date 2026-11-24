@@ -1,6 +1,7 @@
 import prisma from "@/lib/dbconnect";
 import { AuthError, requireRole } from "@/lib/auth";
 import { vendorStatusSchema } from "@/lib/validations/vendor";
+import { withVendorFileReadUrls } from "@/lib/wasabi";
 
 export const runtime = "nodejs";
 
@@ -73,7 +74,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return Response.json({ message: "Vendor not found." }, { status: 404 });
   }
 
-  return Response.json({ vendor });
+  return Response.json({ vendor: await withVendorFileReadUrls(vendor) });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -112,5 +113,5 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     },
   });
 
-  return Response.json({ vendor });
+  return Response.json({ vendor: await withVendorFileReadUrls(vendor) });
 }

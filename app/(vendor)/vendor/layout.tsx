@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 import { VendorShell } from "@/components/vendor/vendor-shell";
+import { verifyAuthToken } from "@/lib/auth";
+import { AUTH_COOKIE_NAME } from "@/lib/auth-constants";
+import prisma from "@/lib/dbconnect";
 
 /**
  * Titles for every page under `/vendor`.
@@ -18,15 +22,24 @@ export const metadata: Metadata = {
         "Manage orders, products, customers and deliveries for your store on BAK Capitals Nepal.",
 };
 
-/**
- * This layout stays a Server Component on purpose.
- *
- * The sidebar collapse and mobile drawer are client state, so they live inside
- * `VendorShell` ("use client"). Because `children` is rendered on the server and
- * passed through the shell, every page under `/vendor` can remain a Server
- * Component — inlining the shell's state here would force `"use client"` on the
- * whole subtree.
- */
-export default function VendorLayout({ children }: LayoutProps<"/vendor">) {
-    return <VendorShell>{children}</VendorShell>;
+async function getVendorStoreHours() {
+    const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
+    const auth = token ? await verifyAuthToken(token).catch(() => null) : null;
+    if (auth?.role !== "VENDOR" || !auth.sub) return null;
+
+    try {
+        const vendor = await prisma.vendor.findUnique({
+            where: { userId: auth.sub, status: "ACTIVE" },
+            select: { openingTime: true, closingTime: true },
+        });
+        return vendor ? { ...vendor, initialTime: Date.now() } : null;
+    } catch (error) {
+        console.error("Could not load vendor store hours:", error);
+        return null;
+    }
+}
+
+export default async function VendorLayout({ children }: LayoutProps<"/vendor">) {
+    const storeHours = await getVendorStoreHours();
+    return <VendorShell storeHours={storeHours}>{children}</VendorShell>;
 }

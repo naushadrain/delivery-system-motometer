@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BrandLogo } from "@/components/brand-logo";
+import { toast } from "@/components/ui/toast";
 
 const ROLE_REDIRECTS: Record<string, string> = {
     SUPER_ADMIN: "/dashboard",
@@ -25,6 +26,14 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("verified") !== "1") return;
+        url.searchParams.delete("verified");
+        window.history.replaceState(null, "", url);
+        toast.add({ title: "Email verified", description: "You can now sign in.", type: "success" });
+    }, []);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();

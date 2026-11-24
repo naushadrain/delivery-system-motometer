@@ -2,7 +2,7 @@ import prisma from "@/lib/dbconnect";
 import { AuthError, requireRole } from "@/lib/auth";
 import { splitFormData } from "@/lib/form-data";
 import { productFieldsSchema, productImagesSchema } from "@/lib/validations/product";
-import { createProduct, ProductError } from "@/lib/products";
+import { createProduct, ProductError, withProductImageUrls } from "@/lib/products";
 
 export const runtime = "nodejs";
 
@@ -94,7 +94,7 @@ export async function GET(request: Request) {
     orderBy: { createdAt: "desc" },
   });
 
-  return Response.json({ products });
+  return Response.json({ products: await Promise.all(products.map(withProductImageUrls)) });
 }
 
 export async function POST(request: Request) {
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
       createdById: adminId,
     });
 
-    return Response.json({ product }, { status: 201 });
+    return Response.json({ product: await withProductImageUrls(product) }, { status: 201 });
   } catch (error) {
     if (error instanceof ProductError) {
       return Response.json({ message: error.message }, { status: error.status });

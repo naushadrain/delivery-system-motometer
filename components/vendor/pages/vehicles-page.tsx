@@ -62,21 +62,22 @@ export default function VehiclesPage({
 
             <MetricGrid items={METRICS} className="mb-6" />
 
-            <ListFilters
-                action="/vendor/vehicles"
-                query={query}
-                status={status}
-                statuses={STATUSES}
-                searchPlaceholder="Search by vehicle number, type or rider..."
-            />
-
-            <ResultCount
-                shown={vehicles.length}
-                total={vendorVehicles.length}
-                noun="vehicles"
-            />
-
             <DataTableCard
+                toolbar={
+                    <ListFilters
+                        action="/vendor/vehicles"
+                        query={query}
+                        status={status}
+                        statuses={STATUSES}
+                        searchPlaceholder="Search by vehicle number, type or rider..."
+                    >
+                        <ResultCount
+                            shown={vehicles.length}
+                            total={vendorVehicles.length}
+                            noun="vehicles"
+                        />
+                    </ListFilters>
+                }
                 headers={COLUMNS}
                 isEmpty={vehicles.length === 0}
                 emptyMessage="No vehicles match these filters."

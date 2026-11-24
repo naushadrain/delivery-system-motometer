@@ -10,6 +10,8 @@ import {
     LogOut,
     Menu,
     Moon,
+    PanelLeftClose,
+    PanelLeftOpen,
     Search,
     Settings,
     Sun,
@@ -29,15 +31,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
-import { vendorNavGroups } from "@/components/vendor/vendor-nav";
+import { vendorNavItems } from "@/components/vendor/vendor-nav";
 import { vendorProfile } from "@/lib/vendor-data";
 import { clearStoredAuth } from "@/lib/auth-client";
+import { VendorStoreStatus, type VendorStoreHours } from "./vendor-store-status";
 
 function usePageTitle() {
     const pathname = usePathname();
-    const items = vendorNavGroups.flatMap((group) => group.items);
     // Most specific matching nav href wins (longest prefix).
-    const match = items
+    const match = vendorNavItems
         .filter(
             (item) =>
                 pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -47,16 +49,24 @@ function usePageTitle() {
 }
 
 export function VendorHeader({
+    sidebarCollapsed,
+    onToggleSidebar,
     onMobileMenu,
     mobileMenuOpen,
+    storeHours,
 }: {
+    sidebarCollapsed: boolean;
+    onToggleSidebar: () => void;
     onMobileMenu: () => void;
     mobileMenuOpen: boolean;
+    storeHours: VendorStoreHours | null;
 }) {
     const { theme, setTheme } = useTheme();
     const router = useRouter();
     const title = usePageTitle();
     const [logoutOpen, setLogoutOpen] = useState(false);
+    const SidebarIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose;
+    const sidebarAction = sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar";
 
     const handleLogout = async () => {
         try {
@@ -76,11 +86,24 @@ export function VendorHeader({
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
             {/* Left */}
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={onToggleSidebar}
+                    className="hidden lg:inline-flex"
+                    title={sidebarAction}
+                    aria-label={sidebarAction}
+                    aria-expanded={!sidebarCollapsed}
+                    aria-controls="vendor-desktop-navigation"
+                >
+                    <SidebarIcon className="size-5" aria-hidden="true" />
+                </Button>
                 <button
                     type="button"
                     onClick={onMobileMenu}
-                    className="inline-flex size-8 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
                     aria-label="Open menu"
                     aria-expanded={mobileMenuOpen}
                     aria-controls="vendor-mobile-navigation"
@@ -89,9 +112,7 @@ export function VendorHeader({
                 </button>
 
                 <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-primary dark:text-brand-cyan">
-                        Vendor
-                    </p>
+                    {storeHours && <VendorStoreStatus {...storeHours} />}
                     <h1 className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                         {title}
                     </h1>

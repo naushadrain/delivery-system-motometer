@@ -1,7 +1,7 @@
 import { AuthError, requireRole } from "@/lib/auth";
 import prisma from "@/lib/dbconnect";
 import { splitFormData } from "@/lib/form-data";
-import { createProduct, ProductError } from "@/lib/products";
+import { createProduct, ProductError, withProductImageUrls } from "@/lib/products";
 import { productFieldsSchema, productImagesSchema } from "@/lib/validations/product";
 
 export const runtime = "nodejs";
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
   try {
     const product = await createProduct({ fields: fieldsResult.data, images: imagesResult.data, createdById: userId });
-    return Response.json({ product }, { status: 201 });
+    return Response.json({ product: await withProductImageUrls(product) }, { status: 201 });
   } catch (error) {
     if (error instanceof ProductError) return Response.json({ message: error.message }, { status: error.status });
     console.error("Unable to create vendor product:", error);

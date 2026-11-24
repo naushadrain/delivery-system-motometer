@@ -1,6 +1,7 @@
 import prisma from "@/lib/dbconnect";
 import { AuthError, requireRole } from "@/lib/auth";
 import { productEditSchema } from "@/lib/validations/product";
+import { withProductImageUrls } from "@/lib/products";
 
 export const runtime = "nodejs";
 
@@ -87,7 +88,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return Response.json({ message: "Product not found." }, { status: 404 });
   }
 
-  return Response.json({ product });
+  return Response.json({ product: await withProductImageUrls(product) });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -122,7 +123,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     include: { vendor: { select: { id: true, businessName: true, city: true, district: true } } },
   });
 
-  return Response.json({ product });
+  return Response.json({ product: await withProductImageUrls(product) });
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {

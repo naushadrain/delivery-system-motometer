@@ -73,21 +73,22 @@ export function CustomersPage({
 
             <MetricGrid items={METRICS} className="mb-6" />
 
-            <ListFilters
-                action="/vendor/customers"
-                query={query}
-                status={status}
-                statuses={STATUSES}
-                searchPlaceholder="Search by name, phone, email or area..."
-            />
-
-            <ResultCount
-                shown={customers.length}
-                total={vendorCustomers.length}
-                noun="customers"
-            />
-
             <DataTableCard
+                toolbar={
+                    <ListFilters
+                        action="/vendor/customers"
+                        query={query}
+                        status={status}
+                        statuses={STATUSES}
+                        searchPlaceholder="Search by name, phone, email or area..."
+                    >
+                        <ResultCount
+                            shown={customers.length}
+                            total={vendorCustomers.length}
+                            noun="customers"
+                        />
+                    </ListFilters>
+                }
                 headers={COLUMNS}
                 isEmpty={customers.length === 0}
                 emptyMessage="No customers match these filters."

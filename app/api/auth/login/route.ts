@@ -3,6 +3,7 @@ import prisma from "@/lib/dbconnect";
 import { signAuthToken, verifyPassword } from "@/lib/auth";
 import { setAuthCookie } from "@/lib/auth-cookie";
 import type { RoleName } from "@/lib/roles";
+import { VendorStatus } from "@/lib/generated/prisma/client";
 
 export const runtime = "nodejs";
 
@@ -27,6 +28,7 @@ export const runtime = "nodejs";
  *       200: { description: Login successful, returns token + user }
  *       400: { description: Missing email or password }
  *       401: { description: Invalid email or password }
+ *       403: { description: Vendor account is awaiting approval or inactive }
  */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
   try {
     user = await prisma.user.findUnique({
       where: { email: email.toLowerCase().trim() },
-      include: { role: true },
+      include: { role: true, vendor: { select: { status: true } } },
     });
   } catch (error) {
     // Keep connection details out of the HTTP response; Vercel captures this
@@ -59,6 +61,16 @@ export async function POST(request: Request) {
 
   if (!user || !user.isActive || !(await verifyPassword(password, user.password))) {
     return Response.json({ message: "Invalid email or password." }, { status: 401 });
+  }
+
+  if (user.role.name === "VENDOR" && user.vendor?.status !== VendorStatus.ACTIVE) {
+    const pending = user.vendor?.status === VendorStatus.PENDING;
+    return Response.json({
+      code: pending ? "VENDOR_APPROVAL_PENDING" : "VENDOR_ACCOUNT_INACTIVE",
+      message: pending
+        ? "Your vendor registration is awaiting super-admin approval. You can sign in once it’s approved."
+        : "Your vendor account is inactive. Contact support for help.",
+    }, { status: 403 });
   }
 
   let token: string;

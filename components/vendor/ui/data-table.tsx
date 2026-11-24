@@ -1,11 +1,11 @@
 import {
-    Table,
     TableBody,
     TableCell,
     TableHead,
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { DirectoryTable } from "@/components/ui/directory-table";
 import { TableCard } from "./table-card";
 
 /**
@@ -27,11 +27,11 @@ export function DataTable({
     emptyMessage?: string;
 }) {
     return (
-        <Table>
-            <TableHeader className="bg-muted/40">
+        <DirectoryTable>
+            <TableHeader>
                 <TableRow>
                     {headers.map((header) => (
-                        <TableHead key={header}>{header}</TableHead>
+                        <TableHead key={header} scope="col">{header}</TableHead>
                     ))}
                 </TableRow>
             </TableHeader>
@@ -50,7 +50,7 @@ export function DataTable({
                     children
                 )}
             </TableBody>
-        </Table>
+        </DirectoryTable>
     );
 }
 
@@ -58,16 +58,21 @@ export function DataTable({
 export function DataTableCard({
     headers,
     children,
+    toolbar,
+    footer,
     isEmpty,
     emptyMessage,
 }: {
     headers: string[];
     children: React.ReactNode;
+    toolbar?: React.ReactNode;
+    footer?: React.ReactNode;
     isEmpty?: boolean;
     emptyMessage?: string;
 }) {
     return (
         <TableCard>
+            {toolbar}
             <DataTable
                 headers={headers}
                 isEmpty={isEmpty}
@@ -75,6 +80,7 @@ export function DataTableCard({
             >
                 {children}
             </DataTable>
+            {footer}
         </TableCard>
     );
 }

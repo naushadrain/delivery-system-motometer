@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { vendorFilesSchema, vendorRegisterFieldsSchema } from "@/lib/validations/vendor";
 
 type TextFieldName =
   | "name"
@@ -74,15 +75,33 @@ export default function VendorRegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFieldErrors({});
+
+    const input = Object.fromEntries(TEXT_FIELDS.map(({ name }) => [name, fields[name] ?? ""]));
+    const fieldsResult = vendorRegisterFieldsSchema.safeParse(input);
+    const filesResult = vendorFilesSchema.safeParse(files);
+    if (!fieldsResult.success || !filesResult.success) {
+      setFieldErrors({
+        ...(fieldsResult.success ? {} : fieldsResult.error.flatten().fieldErrors),
+        ...(filesResult.success ? {} : filesResult.error.flatten().fieldErrors),
+      });
+      toast.add({
+        title: "Check the registration form",
+        description: (!fieldsResult.success ? fieldsResult.error : !filesResult.success ? filesResult.error : undefined)?.issues[0]?.message,
+        type: "error",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       const formData = new FormData();
-      for (const [key, value] of Object.entries(fields)) {
+      for (const [key, value] of Object.entries(fieldsResult.data)) {
         if (value) formData.append(key, value);
       }
-      for (const [key, file] of Object.entries(files)) {
+      for (const [key, file] of Object.entries(filesResult.data)) {
         if (file) formData.append(key, file);
       }
 
@@ -91,28 +110,42 @@ export default function VendorRegisterPage() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data: {
+        message?: string;
+        errors?: Record<string, string[]>;
+        retryAfter?: number;
+      } | null = await res.json().catch(() => null);
 
-      if (!res.ok) {
-        if (data.errors) setFieldErrors(data.errors);
+      if (!res.ok || !data) {
+        if (res.status === 429 && data?.retryAfter) {
+          const retryAt = new Date(Date.now() + data.retryAfter * 1000);
+          toast.add({
+            title: "Registration temporarily blocked",
+            description: `${data.message} Try again after ${retryAt.toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}.`,
+            type: "error",
+          });
+          return;
+        }
+        if (data?.errors) setFieldErrors(data.errors);
         toast.add({
           title: "Registration failed",
-          description: data.message ?? "Please check the form and try again.",
+          description: Object.values(data?.errors ?? {}).flat()[0]
+            ?? data?.message ?? `The server returned HTTP ${res.status}. Please try again.`,
           type: "error",
         });
         return;
       }
 
-      localStorage.setItem("auth_token", data.token);
-      localStorage.setItem("auth_user", JSON.stringify(data.user));
-
       toast.add({
-        title: "Vendor account created",
-        description: "Your application is pending review by our team.",
+        title: "Registration submitted",
+        description: data.message,
         type: "success",
       });
 
-      router.push("/vendor/dashboard");
+      router.push("/login");
     } catch {
       toast.add({
         title: "Something went wrong",
@@ -144,6 +177,7 @@ export default function VendorRegisterPage() {
 
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-card sm:p-8"
         >
           <section className="space-y-4">
@@ -161,6 +195,9 @@ export default function VendorRegisterPage() {
                   <Input
                     id={field.name}
                     type={field.type ?? "text"}
+                    className="rounded-none shadow-none focus-visible:ring-0 aria-invalid:ring-0"
+                    aria-required={field.required}
+                    aria-invalid={Boolean(fieldErrors[field.name]?.length)}
                     placeholder={field.placeholder}
                     value={fields[field.name] ?? ""}
                     onChange={(e) =>
@@ -191,8 +228,9 @@ export default function VendorRegisterPage() {
                     <Input
                       id={field.name}
                       type="file"
-                      accept="image/png,image/jpeg,image/webp,application/pdf"
-                      className="pl-10 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs dark:file:bg-slate-800"
+                      accept={field.name === "logo" ? "image/png,image/jpeg,image/webp" : "image/png,image/jpeg,image/webp,application/pdf"}
+                      className="rounded-none pl-10 shadow-none focus-visible:ring-0 aria-invalid:ring-0 file:mr-2 file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs dark:file:bg-slate-800"
+                      aria-invalid={Boolean(fieldErrors[field.name]?.length)}
                       onChange={(e) =>
                         setFiles((prev) => ({ ...prev, [field.name]: e.target.files?.[0] }))
                       }

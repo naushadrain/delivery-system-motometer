@@ -1,15 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { VendorLogo } from "./vendor-logo";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
-import { vendorNavGroups } from "@/components/vendor/vendor-nav";
-import { vendorProfile } from "@/lib/vendor-data";
+import { VendorNavLinks } from "./vendor-nav-links";
 import { clearStoredAuth } from "@/lib/auth-client";
 
 interface VendorMobileSidebarProps {
@@ -21,7 +18,6 @@ export function VendorMobileSidebar({
     open,
     onOpenChange,
 }: VendorMobileSidebarProps) {
-    const pathname = usePathname();
     const router = useRouter();
 
     const handleLogout = async () => {
@@ -59,7 +55,7 @@ export function VendorMobileSidebar({
             >
                 <div className="relative border-b border-slate-200 p-4 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                        <BrandLogo className="h-12 w-auto" />
+                        <VendorLogo />
                         <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-primary dark:text-brand-cyan">
                             Vendor Portal
                         </span>
@@ -74,55 +70,9 @@ export function VendorMobileSidebar({
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-3 pb-4">
-                    {vendorNavGroups.map((group, groupIndex) => (
-                        <div key={group.label ?? `group-${groupIndex}`} className={groupIndex > 0 ? "mt-5" : "mt-2"}>
-                            {group.label && (
-                                <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    {group.label}
-                                </p>
-                            )}
-
-                            <nav className="space-y-1">
-                                {group.items.map((item) => {
-                                    const Icon = item.icon;
-                                    const isActive =
-                                        pathname === item.href ||
-                                        pathname.startsWith(`${item.href}/`);
-
-                                    return (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            onClick={() => onOpenChange(false)}
-                                            className={`group flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all ${isActive
-                                                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                                                    : "text-slate-600 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:text-slate-300"
-                                                }`}
-                                        >
-                                            <Icon className="h-[18px] w-[18px] shrink-0" />
-                                            <span>{item.title}</span>
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-                        </div>
-                    ))}
-                </div>
+                <VendorNavLinks onSelect={() => onOpenChange(false)} />
 
                 <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-                    <div className="mb-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                            Store Status
-                        </span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-green-600 dark:text-green-400">
-                            <span className="h-2 w-2 rounded-full bg-green-500" />
-                            {vendorProfile.storeStatus}
-                        </span>
-                    </div>
-
-                    <Separator className="my-2" />
-
                     <ConfirmationDialog
                         trigger={
                             <Button

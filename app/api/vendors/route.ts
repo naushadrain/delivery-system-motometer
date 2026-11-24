@@ -8,6 +8,7 @@ import {
 } from "@/lib/validations/vendor";
 import { createVendorAccount, VendorError } from "@/lib/vendors";
 import { VendorStatus } from "@/lib/generated/prisma/client";
+import { wasabiFileReadUrl } from "@/lib/wasabi";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,11 @@ export const runtime = "nodejs";
  *     description: Super admin only. Returns all vendor accounts.
  *     tags: [Vendors]
  *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: query
+ *         name: view
+ *         schema: { type: string, enum: [directory] }
+ *         description: Return only the fields needed by the vendor directory.
  *     responses:
  *       200: { description: List of vendors }
  *       401: { description: Missing or invalid token }
@@ -53,6 +59,30 @@ export async function GET(request: Request) {
       return Response.json({ message: error.message }, { status: error.status });
     }
     throw error;
+  }
+
+  if (new URL(request.url).searchParams.get("view") === "directory") {
+    const vendors = await prisma.vendor.findMany({
+      select: {
+        id: true,
+        businessName: true,
+        logoUrl: true,
+        logoPublicId: true,
+        ownerName: true,
+        phone: true,
+        city: true,
+        district: true,
+        status: true,
+        user: { select: { email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const directory = await Promise.all(vendors.map(async ({ logoPublicId, ...vendor }) => ({
+      ...vendor,
+      logoUrl: await wasabiFileReadUrl(vendor.logoUrl, logoPublicId),
+    })));
+    return Response.json({ vendors: directory }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   const vendors = await prisma.vendor.findMany({

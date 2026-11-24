@@ -68,21 +68,22 @@ export function RidersPage({
 
             <MetricGrid items={METRICS} columns="grid-cols-3" className="mb-6" />
 
-            <ListFilters
-                action="/vendor/riders"
-                query={query}
-                status={status}
-                statuses={STATUSES}
-                searchPlaceholder="Search by rider, phone, vehicle or area..."
-            />
-
-            <ResultCount
-                shown={riders.length}
-                total={vendorRiders.length}
-                noun="riders"
-            />
-
             <DataTableCard
+                toolbar={
+                    <ListFilters
+                        action="/vendor/riders"
+                        query={query}
+                        status={status}
+                        statuses={STATUSES}
+                        searchPlaceholder="Search by rider, phone, vehicle or area..."
+                    >
+                        <ResultCount
+                            shown={riders.length}
+                            total={vendorRiders.length}
+                            noun="riders"
+                        />
+                    </ListFilters>
+                }
                 headers={COLUMNS}
                 isEmpty={riders.length === 0}
                 emptyMessage="No riders match these filters."
