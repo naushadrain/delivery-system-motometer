@@ -4,21 +4,10 @@ import { AuthError, requireRole } from "@/lib/auth";
 import prisma from "@/lib/dbconnect";
 import { createVendorOrderSchema } from "@/lib/validations/order";
 import { lockActiveVendor } from "@/lib/vendor-settings";
+import { vendorDeliveryFee } from "@/lib/vendor-delivery-data";
+import { getVendorOrderList } from "@/lib/vendor-order-details";
 
 export const runtime = "nodejs";
-
-type StoredOrder = {
-    id: string;
-    order_number: string;
-    customer_name: string;
-    customer_phone: string;
-    item_count: number;
-    total: number;
-    payment_status: string;
-    order_status: string;
-    requires_delivery: boolean;
-    created_at: Date;
-};
 
 export async function GET(request: Request) {
     let userId: string;
@@ -30,12 +19,7 @@ export async function GET(request: Request) {
     }
     const vendor = await prisma.vendor.findUnique({ where: { userId }, select: { id: true, status: true } });
     if (!vendor || vendor.status !== "ACTIVE") return Response.json({ message: "Your vendor account is not active." }, { status: 403 });
-    const orders = await prisma.$queryRaw<StoredOrder[]>`
-        select o.id, o.order_number, o.customer_name, o.customer_phone, o.total, o.payment_status,
-               o.order_status, o.requires_delivery, o.created_at, count(i.id)::int as item_count
-        from vendor_orders o left join vendor_order_items i on i.order_id = o.id and i.status
-        where o.vendor_id = ${vendor.id} and o.status
-        group by o.id order by o.created_at desc`;
+    const orders = await getVendorOrderList(vendor.id);
     return Response.json({ orders });
 }
 
@@ -55,7 +39,7 @@ export async function POST(request: Request) {
 
     const data = parsed.data;
     const id = randomUUID();
-    const orderNumber = `ORD-${Date.now().toString().slice(-8)}`;
+    const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}-${id.slice(0, 8).toUpperCase()}`;
 
     try {
         const total = await prisma.$transaction(async (tx) => {
@@ -76,7 +60,7 @@ export async function POST(request: Request) {
             });
             const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
             const orderDiscount = Math.min(subtotal, Math.round(data.orderDiscount));
-            const deliveryCharge = data.requiresDelivery ? data.vehicleType === "VAN" ? 350 : 120 : 0;
+            const deliveryCharge = data.requiresDelivery && data.vehicleType ? vendorDeliveryFee[data.vehicleType] : 0;
             const total = subtotal - orderDiscount + deliveryCharge;
             if (subtotal > 2_147_483_647 || total > 2_147_483_647 || items.some(({ discount, quantity }) => discount > 2_147_483_647 || quantity > 2_147_483_647)) {
                 throw new AuthError("The order amount or quantity exceeds the supported limit.", 400);

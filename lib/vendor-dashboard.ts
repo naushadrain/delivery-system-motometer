@@ -64,13 +64,13 @@ export async function getVendorDashboard(vendorId: string, businessName: string)
     const [summaryRows, productCount, dailySales, recentOrders, activeDeliveries] = await Promise.all([
         prisma.$queryRaw<SummaryRow[]>`
             select
-                count(*) filter (where o.created_at >= date_trunc('day', now()))::int as today_orders,
+                count(*) filter (where o.created_at >= date_trunc('day', now(), 'Asia/Kathmandu'))::int as today_orders,
                 count(*) filter (where o.order_status = 'PENDING')::int as pending_orders,
                 count(*) filter (where o.requires_delivery and o.order_status in ('READY', 'OUT_FOR_DELIVERY'))::int as active_deliveries,
-                coalesce(sum(o.total) filter (where o.created_at >= date_trunc('day', now()) and o.order_status <> 'CANCELLED'), 0)::int as today_sales,
-                coalesce(sum(o.total) filter (where o.created_at >= now() - interval '6 days' and o.order_status <> 'CANCELLED'), 0)::int as week_sales,
-                coalesce(sum(o.total) filter (where o.created_at >= date_trunc('month', now()) and o.order_status <> 'CANCELLED'), 0)::int as month_sales,
-                coalesce(sum(o.total) filter (where o.order_status <> 'CANCELLED'), 0)::int as total_sales,
+                coalesce(sum(o.total) filter (where o.created_at >= date_trunc('day', now(), 'Asia/Kathmandu') and o.order_status <> 'CANCELLED'), 0)::float8 as today_sales,
+                coalesce(sum(o.total) filter (where o.created_at >= date_trunc('day', now(), 'Asia/Kathmandu') - interval '6 days' and o.order_status <> 'CANCELLED'), 0)::float8 as week_sales,
+                coalesce(sum(o.total) filter (where o.created_at >= date_trunc('month', now(), 'Asia/Kathmandu') and o.order_status <> 'CANCELLED'), 0)::float8 as month_sales,
+                coalesce(sum(o.total) filter (where o.order_status <> 'CANCELLED'), 0)::float8 as total_sales,
                 count(distinct o.customer_phone)::int as total_customers,
                 count(*) filter (where o.requires_delivery and o.order_status = 'DELIVERED')::int as completed_deliveries,
                 count(*) filter (where o.order_status = 'PENDING')::int as pending,
@@ -84,11 +84,11 @@ export async function getVendorDashboard(vendorId: string, businessName: string)
         `,
         prisma.product.count({ where: { vendorId } }),
         prisma.$queryRaw<{ label: string; value: number }[]>`
-            select to_char(day, 'Dy') as label,
-                   coalesce(sum(o.total) filter (where o.order_status <> 'CANCELLED'), 0)::int as value
+            select to_char(day at time zone 'Asia/Kathmandu', 'Dy') as label,
+                   coalesce(sum(o.total) filter (where o.order_status <> 'CANCELLED'), 0)::float8 as value
             from generate_series(
-                date_trunc('day', now()) - interval '6 days',
-                date_trunc('day', now()),
+                date_trunc('day', now(), 'Asia/Kathmandu') - interval '6 days',
+                date_trunc('day', now(), 'Asia/Kathmandu'),
                 interval '1 day'
             ) as day
             left join vendor_orders o on o.vendor_id = ${vendorId}

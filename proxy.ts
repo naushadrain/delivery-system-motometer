@@ -25,19 +25,9 @@ const SUPER_ADMIN_PATHS = [
   "/settings",
 ];
 
-const VENDOR_PORTAL_ROLES = ["VENDOR", "RIDER", "CUSTOMER"];
-
 function matchesProtectedPath(pathname: string) {
-  if (pathname === "/vendor/orders" || pathname.startsWith("/vendor/orders/")) {
-    return { roles: ["VENDOR"] };
-  }
-
-  if (pathname === "/vendor/products" || pathname.startsWith("/vendor/products/")) {
-    return { roles: ["VENDOR"] };
-  }
-
   if (pathname === "/vendor" || pathname.startsWith("/vendor/")) {
-    return { roles: VENDOR_PORTAL_ROLES };
+    return { roles: ["VENDOR"] };
   }
 
   const isSuperAdminPath = SUPER_ADMIN_PATHS.some(

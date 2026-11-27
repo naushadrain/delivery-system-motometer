@@ -1,27 +1,10 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { verifyAuthToken } from "@/lib/auth";
-import { AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import prisma from "@/lib/dbconnect";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { VendorDelivery } from "@/lib/vendor-delivery-data";
 
-export async function requireDeliveryVendorId() {
-    const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
-    const auth = token ? await verifyAuthToken(token).catch(() => null) : null;
-    if (!auth?.sub) redirect("/login");
-    if (auth.role !== "VENDOR") notFound();
-
-    const vendor = await prisma.vendor.findUnique({
-        where: { userId: auth.sub, status: "ACTIVE", user: { isActive: true } },
-        select: { id: true },
-    });
-    if (!vendor) notFound();
-
-    return vendor.id;
-}
+export { requireVendorId as requireDeliveryVendorId } from "@/lib/vendor-portal-session";
 
 type StoredDelivery = Omit<VendorDelivery, "requestedAt"> & { requestedAt: Date };
 

@@ -8,6 +8,7 @@ export const deliveryStatusLabels = {
 } as const;
 
 export type DeliveryOrderStatus = keyof typeof deliveryStatusLabels;
+export const vendorDeliveryFee = { BIKE: 120, VAN: 350 } as const;
 
 export type VendorDelivery = {
     orderNumber: string;

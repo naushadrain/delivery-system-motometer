@@ -9,6 +9,7 @@ import { formatNpr } from "@/lib/vendor-data";
 import { deliveryStatusLabels, formatDeliveryDate, type DeliveryOrderStatus } from "@/lib/vendor-delivery-data";
 import {
     DataTable,
+    EntityLink,
     MetricGrid,
     PageTitle,
     VendorCard,
@@ -90,7 +91,7 @@ export function CustomerDetailsPage({ customer, orders }: { customer: DirectoryC
                             >
                                 {orders.map((order) => (
                                     <TableRow key={order.number}>
-                                        <TableCell>{order.number}</TableCell>
+                                        <TableCell><EntityLink href={`/vendor/orders/${encodeURIComponent(order.number)}`}>{order.number}</EntityLink></TableCell>
                                         <TableCell>{formatDeliveryDate(order.date.toISOString())}</TableCell>
                                         <TableCell className="tabular-nums">
                                             {formatNpr(order.total)}

@@ -3,7 +3,8 @@ import { Package, ShoppingCart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { formatNpr, getProductById } from "@/lib/vendor-data";
+import { formatNpr } from "@/lib/vendor-data";
+import { formatDeliveryDate } from "@/lib/vendor-delivery-data";
 import {
     DetailField,
     MetricGrid,
@@ -15,12 +16,13 @@ import {
     type MetricItem,
 } from "@/components/vendor/ui";
 
-/** Stock level treated as "full" for the gauge. */
-const STOCK_TARGET = 250;
-
-export function ProductDetailsPage({ id }: { id: string }) {
-    const product = getProductById(id);
-
+export function ProductDetailsPage({ product }: { product: {
+    id: string; name: string; sku: string | null; category: string; description: string | null;
+    price: number; discountPrice: number | null; status: "ACTIVE" | "LOW_STOCK" | "OUT_OF_STOCK";
+    stock: number; lowStockAlert: number; createdAt: Date; productType: string; vendorProductType: { name: string } | null;
+    totalSold: number; totalOrders: number; revenue: number;
+} }) {
+    const status = { ACTIVE: "Active", LOW_STOCK: "Low Stock", OUT_OF_STOCK: "Out of Stock" }[product.status];
     const salesMetrics: MetricItem[] = [
         {
             label: "Total Sold",
@@ -43,7 +45,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
         <>
             <PageTitle
                 title={product.name}
-                description={`${product.sku} · ${product.category}`}
+                description={[product.sku, product.category].filter(Boolean).join(" · ")}
                 action={
                     <div className="flex gap-2">
                         <Button
@@ -52,7 +54,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
                             Edit Product
                         </Button>
 
-                        <Button variant="destructive">Delete</Button>
+                        <Button variant="outline" render={<Link href="/vendor/products" />}>Back to Products</Button>
                     </div>
                 }
             />
@@ -75,11 +77,11 @@ export function ProductDetailsPage({ id }: { id: string }) {
                             <ProportionBar
                                 label="Stock on hand"
                                 value={product.stock}
-                                max={STOCK_TARGET}
+                                max={Math.max(1, product.stock, product.lowStockAlert)}
                                 barClassName={
                                     product.stock === 0
                                         ? "bg-rose-500"
-                                        : product.stock < 20
+                                        : product.stock <= product.lowStockAlert
                                           ? "bg-amber-500"
                                           : "bg-emerald-500"
                                 }
@@ -104,17 +106,21 @@ export function ProductDetailsPage({ id }: { id: string }) {
                             </DetailField>
 
                             <DetailField label="Discount price" emphasis="value">
-                                {product.discountPrice
+                                {product.discountPrice !== null
                                     ? formatNpr(product.discountPrice)
                                     : "—"}
                             </DetailField>
 
                             <DetailField label="Status">
-                                <VendorStatus value={product.status} />
+                                <VendorStatus value={status} />
                             </DetailField>
 
                             <DetailField label="Added on" emphasis="value">
-                                {product.createdDate}
+                                {formatDeliveryDate(product.createdAt.toISOString())}
+                            </DetailField>
+
+                            <DetailField label="Product Type">
+                                {product.vendorProductType?.name ?? (product.productType === "CUSTOMER_PROVIDED" ? "Customer-provided" : "Shop product")}
                             </DetailField>
 
                             <p className="text-sm text-muted-foreground sm:col-span-2">

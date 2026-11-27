@@ -14,8 +14,8 @@ import { toast } from "@/components/ui/toast";
 const ROLE_REDIRECTS: Record<string, string> = {
     SUPER_ADMIN: "/dashboard",
     VENDOR: "/vendor/dashboard",
-    RIDER: "/vendor/dashboard",
-    CUSTOMER: "/vendor/dashboard",
+    RIDER: "/",
+    CUSTOMER: "/",
 };
 
 export default function LoginPage() {

@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/toast";
 import { PageTitle, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
 import { authFetch } from "@/lib/auth-client";
 import { createVendorOrderSchema } from "@/lib/validations/order";
+import { vendorDeliveryFee } from "@/lib/vendor-delivery-data";
 import type { OrderCustomer, OrderLocation, OrderProduct } from "@/lib/vendor-order-options";
 import { AddressMapPicker } from "./address-map-picker";
 import { CustomerPicker } from "./customer-picker";
@@ -25,8 +26,8 @@ type Line = { product: OrderProduct; quantity: number; discount: number };
 const money = (value: number) => `Rs. ${value.toLocaleString("en-IN")}`;
 const blankLocation = { address: "", latitude: null, longitude: null };
 const vehicles = {
-    Bike: { Icon: Bike, fee: 120, description: "Small packages · Up to 15 kg · 30–45 min" },
-    Van: { Icon: Truck, fee: 350, description: "Large packages · Up to 200 kg · 45–60 min" },
+    Bike: { Icon: Bike, fee: vendorDeliveryFee.BIKE, description: "Small packages · Up to 15 kg · 30–45 min" },
+    Van: { Icon: Truck, fee: vendorDeliveryFee.VAN, description: "Large packages · Up to 200 kg · 45–60 min" },
 };
 const paymentMethods = {
     COD: "Cash on Delivery",

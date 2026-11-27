@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authFetch } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
+import { formatDeliveryDate } from "@/lib/vendor-delivery-data";
 import type { VendorNotification } from "@/lib/vendor-notifications";
 import { PageTitle, VendorCard } from "@/components/vendor/ui";
 
@@ -21,19 +23,11 @@ const categoryIcons: Record<VendorNotification["category"], typeof Bell> = {
     Orders: Package, Deliveries: Truck, Payments: Wallet, System: Bell,
 };
 
-function relativeTime(createdAt: string) {
-    const seconds = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 1_000));
-    if (seconds < 60) return "Just now";
-    if (seconds < 3_600) return `${Math.floor(seconds / 60)} min ago`;
-    if (seconds < 86_400) return `${Math.floor(seconds / 3_600)} hr ago`;
-    return `${Math.floor(seconds / 86_400)} day${seconds >= 172_800 ? "s" : ""} ago`;
-}
-
 function NotificationRow({ notification }: { notification: VendorNotification }) {
     const Icon = categoryIcons[notification.category];
     return <VendorCard className={notification.read ? undefined : "ring-2 ring-brand-blue/25"}>
         <CardContent className="flex gap-4 p-4"><div className="h-fit rounded-full bg-blue-50 p-2 text-primary dark:bg-blue-500/15"><Icon aria-hidden className="size-5" /></div>
-            <div className="flex-1"><div className="flex justify-between gap-4"><p className="font-semibold">{notification.title}{!notification.read && <span aria-label="Unread" className="ml-2 inline-block size-2 align-middle rounded-full bg-brand-blue" />}</p><span className="shrink-0 text-xs text-muted-foreground">{relativeTime(notification.createdAt)}</span></div>
+            <div className="flex-1"><div className="flex justify-between gap-4"><p className="font-semibold">{notification.title}{!notification.read && <span aria-label="Unread" className="ml-2 inline-block size-2 align-middle rounded-full bg-brand-blue" />}</p><time dateTime={notification.createdAt} className="shrink-0 text-xs text-muted-foreground">{formatDeliveryDate(notification.createdAt)}</time></div>
                 <p className="mt-1 text-sm text-muted-foreground">{notification.description}</p><Badge className="mt-2" variant="outline">{notification.category}</Badge>
             </div>
         </CardContent>
@@ -66,7 +60,10 @@ export function NotificationsPage({ notifications: initialNotifications }: { not
         setIsMarkingRead(true);
         try {
             const response = await authFetch("/api/vendor/notifications", { method: "PATCH", cache: "no-store" });
-            if (response.ok) setNotifications((current) => current.map((notification) => ({ ...notification, read: true })));
+            if (!response.ok) throw new Error("Could not mark notifications as read.");
+            setNotifications((current) => current.map((notification) => ({ ...notification, read: true })));
+        } catch {
+            toast.add({ title: "Could not mark notifications as read", type: "error" });
         } finally {
             setIsMarkingRead(false);
         }

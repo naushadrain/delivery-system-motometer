@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { VendorShell } from "@/components/vendor/vendor-shell";
 import prisma from "@/lib/dbconnect";
-import { getVendorPortalSession } from "@/lib/vendor-portal-session";
+import { requireVendorId } from "@/lib/vendor-portal-session";
 
 /**
  * Titles for every page under `/vendor`.
@@ -22,13 +21,11 @@ export const metadata: Metadata = {
 };
 
 async function getVendorStoreHours() {
-    const auth = await getVendorPortalSession();
-    if (!auth?.sub) redirect("/login");
-    if (auth.role !== "VENDOR") return null;
+    const id = await requireVendorId();
 
     try {
         const vendor = await prisma.vendor.findUnique({
-            where: { userId: auth.sub, status: "ACTIVE" },
+            where: { id },
             select: { businessName: true, openingTime: true, closingTime: true },
         });
         return vendor ? { ...vendor, initialTime: Date.now() } : null;
