@@ -91,6 +91,34 @@ export const productImagesSchema = z.object({
   galleryImage: imageFileSchema("Additional image").optional(),
 });
 
+const vendorCreateFields = productFieldsSchema.omit({ vendorId: true, status: true, featureOnHome: true });
+
+export const vendorProductFieldsSchema = z.preprocess((input) => {
+  if (!input || typeof input !== "object") return input;
+  const fields = { ...input } as Record<string, unknown>;
+  for (const field of ["lowStockAlert", "taxRate", "minOrderQuantity", "maxOrderQuantity", "prepTimeMinutes"]) {
+    if (fields[field] === "") delete fields[field];
+  }
+  if (fields.productType === "CUSTOMER_PROVIDED") {
+    return { ...fields, price: 0, discountPrice: undefined, publishToStorefront: false, allowCashOnDelivery: false };
+  }
+  return fields;
+}, vendorCreateFields.superRefine((product, context) => {
+  if (product.discountPrice !== undefined && product.discountPrice > product.price) {
+    context.addIssue({ code: "custom", path: ["discountPrice"], message: "Discount price cannot exceed the selling price." });
+  }
+  if (product.maxOrderQuantity < product.minOrderQuantity) {
+    context.addIssue({ code: "custom", path: ["maxOrderQuantity"], message: "Maximum order quantity must be at least the minimum." });
+  }
+
+  const integerFields = ["price", "discountPrice", "stock", "lowStockAlert", "minOrderQuantity", "maxOrderQuantity", "prepTimeMinutes"] as const;
+  for (const field of integerFields) {
+    if ((product[field] ?? 0) > 2_147_483_647) {
+      context.addIssue({ code: "custom", path: [field], message: "Enter a value up to 2,147,483,647." });
+    }
+  }
+}));
+
 export type ProductFields = z.infer<typeof productFieldsSchema>;
 export type ProductImages = z.infer<typeof productImagesSchema>;
 

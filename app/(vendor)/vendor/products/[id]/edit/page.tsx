@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
 
 import { ProductEditPage } from "@/components/vendor/pages";
-import { getProductById } from "@/lib/vendor-data";
-
-export async function generateMetadata({
-    params,
-}: PageProps<"/vendor/products/[id]/edit">): Promise<Metadata> {
-    const { id } = await params;
-    return { title: `Edit ${getProductById(id).name}` };
-}
+export const metadata: Metadata = { title: "Edit Product" };
 
 export default async function Page({
     params,

@@ -10,18 +10,26 @@ if (!databaseUrl) {
 }
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  prisma?: PrismaClient;
+  prismaConstructor?: typeof PrismaClient;
 };
 
+const useDevCache = process.env.NODE_ENV !== "production";
+const cachedClient = useDevCache ? globalForPrisma.prisma : undefined;
+
 export const prisma =
-  globalForPrisma.prisma ??
+  (globalForPrisma.prismaConstructor === PrismaClient ? cachedClient : undefined) ??
   new PrismaClient({
     adapter: new PrismaPg({ connectionString: databaseUrl }),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") {
+if (useDevCache) {
+  if (cachedClient && cachedClient !== prisma) {
+    void cachedClient.$disconnect().catch((error) => console.error("Old Prisma client cleanup failed:", error));
+  }
   globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaConstructor = PrismaClient;
 }
 
 export default prisma;

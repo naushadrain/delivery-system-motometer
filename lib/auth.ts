@@ -20,6 +20,7 @@ export type AuthTokenPayload = {
   sub: string;
   email: string;
   role: RoleName;
+  sessionVersion?: number;
 };
 
 export async function hashPassword(password: string) {
@@ -31,7 +32,7 @@ export async function verifyPassword(password: string, hash: string) {
 }
 
 export async function signAuthToken(payload: AuthTokenPayload) {
-  return new SignJWT({ email: payload.email, role: payload.role })
+  return new SignJWT({ email: payload.email, role: payload.role, sessionVersion: payload.sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -40,12 +41,33 @@ export async function signAuthToken(payload: AuthTokenPayload) {
 }
 
 export async function verifyAuthToken(token: string): Promise<AuthTokenPayload> {
-  const { payload } = await jwtVerify(token, getSecretKey());
+  const { payload } = await jwtVerify(token, getSecretKey()).catch(() => {
+    throw new AuthError("Invalid or expired token.");
+  });
+
+  const sessionVersion = typeof payload.sessionVersion === "number" ? payload.sessionVersion : 0;
+  if (payload.role === "VENDOR") {
+    if (!payload.sub) throw new AuthError("Invalid vendor session.");
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: {
+        isActive: true,
+        deletedAt: true,
+        sessionVersion: true,
+        role: { select: { name: true } },
+        vendor: { select: { status: true } },
+      },
+    });
+    if (!user?.isActive || user.deletedAt || user.sessionVersion !== sessionVersion || user.role.name !== "VENDOR" || user.vendor?.status !== "ACTIVE") {
+      throw new AuthError("Vendor session has expired.");
+    }
+  }
 
   return {
     sub: payload.sub as string,
     email: payload.email as string,
     role: payload.role as RoleName,
+    sessionVersion,
   };
 }
 
@@ -76,11 +98,7 @@ export async function requireAuth(request: Request): Promise<AuthTokenPayload> {
   const token = getBearerToken(request) ?? getSessionCookieToken(request);
   if (!token) throw new AuthError("Missing or invalid Authorization header.");
 
-  try {
-    return await verifyAuthToken(token);
-  } catch {
-    throw new AuthError("Invalid or expired token.");
-  }
+  return verifyAuthToken(token);
 }
 
 export async function requireRole(

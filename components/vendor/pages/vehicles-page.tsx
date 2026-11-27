@@ -1,109 +1,35 @@
-import { Truck } from "lucide-react";
+﻿import { Truck } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { TableCell, TableRow } from "@/components/ui/table";
-import { vendorVehicles } from "@/lib/vendor-data";
-import {
-    ALL_STATUSES,
-    matchesQuery,
-    matchesStatus,
-    statusOptions,
-} from "@/lib/vendor-filters";
-import {
-    DataTableCard,
-    ListFilters,
-    MetricGrid,
-    PageTitle,
-    ResultCount,
-    VendorStatus,
-    type MetricItem,
-} from "@/components/vendor/ui";
+import { MetricGrid, PageTitle } from "@/components/vendor/ui";
+import { VendorDirectoryTable } from "@/components/vendor/vendor-directory-table";
+import { fleetStatus, type getVendorVehicles } from "@/lib/vendor-fleet";
+import { deliveryVehicleLabel } from "@/lib/vendor-delivery-data";
 
-// Fleet-wide availability. `vendorVehicles` lists only the vehicles serving
-// this vendor, so these counts stay as placeholders until the API lands.
-const METRICS: MetricItem[] = [
-    { label: "Total Vehicles", value: 24, icon: Truck },
-    { label: "Available", value: 9, icon: Truck },
-    { label: "On Delivery", value: 12, icon: Truck },
-    { label: "Maintenance", value: 3, icon: Truck },
-];
-
-const COLUMNS = [
-    "Vehicle Number",
-    "Type",
-    "Rider",
-    "Capacity",
-    "Status",
-    "Last Service",
-    "Action",
-];
-
-const STATUSES = statusOptions(vendorVehicles, (vehicle) => vehicle.status);
-
-export default function VehiclesPage({
-    query = "",
-    status = ALL_STATUSES,
-}: {
-    query?: string;
-    status?: string;
+export default function VehiclesPage({ vehicles, query, status }: {
+    vehicles: Awaited<ReturnType<typeof getVendorVehicles>>;
+    query: string;
+    status: string;
 }) {
-    const vehicles = vendorVehicles.filter(
-        (vehicle) =>
-            matchesStatus(status, vehicle.status) &&
-            matchesQuery(query, vehicle.number, vehicle.type, vehicle.rider)
-    );
+    const metrics = [
+        { label: "Total Vehicles", value: vehicles.length, icon: Truck },
+        ...["available", "on_delivery", "maintenance"].map((state) => ({
+            label: fleetStatus(state),
+            value: vehicles.filter((vehicle) => vehicle.state === state).length,
+            icon: Truck,
+        })),
+    ];
 
     return (
         <>
-            <PageTitle
-                title="Vehicles"
-                description="Delivery vehicle availability for your store."
-            />
-
-            <MetricGrid items={METRICS} className="mb-6" />
-
-            <DataTableCard
-                toolbar={
-                    <ListFilters
-                        action="/vendor/vehicles"
-                        query={query}
-                        status={status}
-                        statuses={STATUSES}
-                        searchPlaceholder="Search by vehicle number, type or rider..."
-                    >
-                        <ResultCount
-                            shown={vehicles.length}
-                            total={vendorVehicles.length}
-                            noun="vehicles"
-                        />
-                    </ListFilters>
-                }
-                headers={COLUMNS}
-                isEmpty={vehicles.length === 0}
-                emptyMessage="No vehicles match these filters."
-            >
-                {vehicles.map((vehicle) => (
-                    <TableRow key={vehicle.id}>
-                        <TableCell className="font-medium">{vehicle.number}</TableCell>
-                        <TableCell>{vehicle.type}</TableCell>
-                        <TableCell>
-                            {vehicle.rider ?? (
-                                <span className="text-muted-foreground">Unassigned</span>
-                            )}
-                        </TableCell>
-                        <TableCell>{vehicle.capacity}</TableCell>
-                        <TableCell>
-                            <VendorStatus value={vehicle.status} />
-                        </TableCell>
-                        <TableCell>{vehicle.lastService}</TableCell>
-                        <TableCell>
-                            <Button size="sm" variant="ghost">
-                                View
-                            </Button>
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </DataTableCard>
+            <PageTitle title="Vehicles" description="Vehicles linked to your store and their current availability." />
+            <MetricGrid items={metrics} className="mb-6" />
+            <VendorDirectoryTable key={JSON.stringify([query, status])} title="Vendor vehicles"
+                initialQuery={query} initialStatus={status} emptyMessage="No vehicles have been assigned to your store."
+                columns={[{ title: "Vehicle Number" }, { title: "Type" }, { title: "Rider" },
+                    { title: "Capacity", format: "kg" }, { title: "Status", format: "status" }, { title: "Last Service" }]}
+                rows={vehicles.map(({ id, number, type, rider, capacity, state, lastService }) => ({
+                    id, values: [number, deliveryVehicleLabel(type), rider ?? "Unassigned", capacity ?? "—", fleetStatus(state), lastService ?? "—"],
+                }))} />
         </>
     );
 }

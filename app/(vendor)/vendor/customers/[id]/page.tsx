@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 
 import { CustomerDetailsPage } from "@/components/vendor/pages";
-import { getCustomerById } from "@/lib/vendor-data";
+import { getVendorCustomer, requireCustomerVendorId } from "@/lib/vendor-customers";
 
-export async function generateMetadata({
-    params,
-}: PageProps<"/vendor/customers/[id]">): Promise<Metadata> {
-    const { id } = await params;
-    return { title: getCustomerById(id).name };
-}
+export const metadata: Metadata = { title: "Customer Details" };
 
 export default async function Page({
     params,
 }: PageProps<"/vendor/customers/[id]">) {
     const { id } = await params;
-    return <CustomerDetailsPage id={id} />;
+    const vendorId = await requireCustomerVendorId();
+    const { customer, orders } = await getVendorCustomer(vendorId, id);
+    return <CustomerDetailsPage customer={customer} orders={orders} />;
 }

@@ -20,7 +20,7 @@ async function getAuthenticatedVendorProducts(token: string) {
         const products = await prisma.product.findMany({
             where: { vendorId: vendor.id },
             orderBy: { createdAt: "desc" },
-            select: { id: true, name: true, sku: true, category: true, productType: true, price: true, stock: true, status: true, createdAt: true },
+            select: { id: true, name: true, sku: true, category: true, productType: true, vendorProductType: { select: { name: true } }, price: true, stock: true, status: true, createdAt: true },
         });
         return products.map((product) => ({ ...product, createdAt: product.createdAt.toISOString() }));
     } catch {

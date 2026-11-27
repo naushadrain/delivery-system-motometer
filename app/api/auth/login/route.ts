@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!user || !user.isActive || !(await verifyPassword(password, user.password))) {
+  if (!user || !user.isActive || user.deletedAt || !(await verifyPassword(password, user.password))) {
     return Response.json({ message: "Invalid email or password." }, { status: 401 });
   }
 
@@ -79,6 +79,7 @@ export async function POST(request: Request) {
       sub: user.id,
       email: user.email,
       role: user.role.name as RoleName,
+      sessionVersion: user.sessionVersion,
     });
   } catch (error) {
     console.error("Login token signing failed:", error);

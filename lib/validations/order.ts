@@ -10,11 +10,8 @@ export const createVendorOrderSchema = z.object({
     }),
     items: z.array(z.object({
         productId: z.string().trim().min(1),
-        name: z.string().trim().min(1),
-        sku: z.string().trim().min(1),
-        price: z.number().nonnegative(),
         quantity: z.number().int().positive(),
-        discount: z.number().nonnegative().default(0),
+        discount: z.number().int().nonnegative().default(0),
     })).min(1, "Please add at least one product."),
     paymentMethod: z.enum(["COD", "ONLINE", "CASH_STORE"]),
     paymentStatus: z.enum(["PENDING", "PAID"]),
@@ -33,6 +30,9 @@ export const createVendorOrderSchema = z.object({
     }).nullable(),
     notes: z.string().max(500).optional().default(""),
 }).superRefine((order, ctx) => {
+    if (new Set(order.items.map((item) => item.productId)).size !== order.items.length) {
+        ctx.addIssue({ code: "custom", path: ["items"], message: "Add each product once and adjust its quantity." });
+    }
     if (order.requiresDelivery && !order.delivery) {
         ctx.addIssue({ code: "custom", path: ["delivery"], message: "Delivery details are required." });
     }

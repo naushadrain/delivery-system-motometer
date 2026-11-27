@@ -4,14 +4,11 @@ import { Mail, MapPin, Phone, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { TableCell, TableRow } from "@/components/ui/table";
-import {
-    formatNpr,
-    getCustomerById,
-    getOrdersByCustomer,
-} from "@/lib/vendor-data";
+import type { CustomerOrder, DirectoryCustomer } from "@/lib/vendor-customers";
+import { formatNpr } from "@/lib/vendor-data";
+import { deliveryStatusLabels, formatDeliveryDate, type DeliveryOrderStatus } from "@/lib/vendor-delivery-data";
 import {
     DataTable,
-    EntityLink,
     MetricGrid,
     PageTitle,
     VendorCard,
@@ -20,10 +17,7 @@ import {
     type MetricItem,
 } from "@/components/vendor/ui";
 
-export function CustomerDetailsPage({ id }: { id: string }) {
-    const customer = getCustomerById(id);
-    const orders = getOrdersByCustomer(customer.name);
-
+export function CustomerDetailsPage({ customer, orders }: { customer: DirectoryCustomer; orders: CustomerOrder[] }) {
     const metrics: MetricItem[] = [
         { label: "Total Orders", value: customer.totalOrders, icon: ShoppingCart },
         { label: "Completed", value: customer.completedOrders, icon: ShoppingCart },
@@ -62,7 +56,7 @@ export function CustomerDetailsPage({ id }: { id: string }) {
 
                         <p className="flex items-center gap-2 break-all">
                             <Mail aria-hidden className="size-4 shrink-0 text-primary" />
-                            {customer.email}
+                            {customer.email ?? "No email saved"}
                         </p>
 
                         <p className="flex items-start gap-2">
@@ -70,11 +64,11 @@ export function CustomerDetailsPage({ id }: { id: string }) {
                                 aria-hidden
                                 className="mt-0.5 size-4 shrink-0 text-primary"
                             />
-                            {customer.address}
+                            {customer.location ?? "No delivery address saved"}
                         </p>
 
                         <p className="border-t pt-3 text-xs text-muted-foreground">
-                            Last order {customer.lastOrder}
+                            Last order {formatDeliveryDate(customer.lastOrder)}
                         </p>
                     </CardContent>
                 </VendorCard>
@@ -95,20 +89,14 @@ export function CustomerDetailsPage({ id }: { id: string }) {
                                 emptyMessage="This customer has no orders yet."
                             >
                                 {orders.map((order) => (
-                                    <TableRow key={order.id}>
-                                        <TableCell>
-                                            <EntityLink
-                                                href={`/vendor/orders/${order.id}`}
-                                            >
-                                                {order.id}
-                                            </EntityLink>
-                                        </TableCell>
-                                        <TableCell>{order.date}</TableCell>
+                                    <TableRow key={order.number}>
+                                        <TableCell>{order.number}</TableCell>
+                                        <TableCell>{formatDeliveryDate(order.date.toISOString())}</TableCell>
                                         <TableCell className="tabular-nums">
-                                            {formatNpr(order.amount)}
+                                            {formatNpr(order.total)}
                                         </TableCell>
                                         <TableCell>
-                                            <VendorStatus value={order.status} />
+                                            <VendorStatus value={deliveryStatusLabels[order.status as DeliveryOrderStatus] ?? order.status} />
                                         </TableCell>
                                     </TableRow>
                                 ))}

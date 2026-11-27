@@ -57,6 +57,8 @@ model User {
   phone          String?
   isActive       Boolean  @default(true)
   emailVerificationPending Boolean @default(false)
+  sessionVersion Int      @default(0)
+  deletedAt      DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -97,11 +99,19 @@ model Vendor {
   storeAddress           String
   openingTime            String?
   closingTime            String?
+  orderNotifications     Boolean          @default(true)
+  deliveryNotifications  Boolean          @default(true)
+  paymentNotifications   Boolean          @default(true)
+  defaultVehicle         String           @default("BIKE")
+  defaultPickupAddress   String?
+  deliveryInstructions   String?
   status                 VendorStatus     @default(PENDING)
   logoUrl                String?
   logoPublicId           String?
   documents              VendorDocument[]
   products               Product[]
+  productTypes           VendorProductType[]
+  productCategories      VendorProductCategory[]
   createdById            String?
   createdBy              User?        @relation("VendorCreatedBy", fields: [createdById], references: [id])
   createdAt              DateTime     @default(now())
@@ -133,6 +143,33 @@ enum ProductType {
   CUSTOMER_PROVIDED
 }
 
+model VendorProductType {
+  id        String      @id @default(cuid())
+  vendorId  String
+  vendor    Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name      String
+  nameKey   String
+  mode      ProductType
+  products  Product[]
+
+  @@unique([vendorId, nameKey])
+  @@unique([vendorId, id])
+  @@map("vendor_product_types")
+}
+
+model VendorProductCategory {
+  id        String    @id @default(cuid())
+  vendorId  String
+  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name      String
+  nameKey   String
+  products  Product[]
+
+  @@unique([vendorId, nameKey])
+  @@unique([vendorId, id])
+  @@map("vendor_product_categories")
+}
+
 model Product {
   id                    String        @id @default(cuid())
   vendorId              String
@@ -140,6 +177,10 @@ model Product {
   name                  String
   category              String
   productType           ProductType   @default(SHOP_PRODUCT)
+  vendorProductTypeId   String?
+  vendorProductType     VendorProductType? @relation(fields: [vendorId, vendorProductTypeId], references: [vendorId, id], onDelete: NoAction, onUpdate: NoAction)
+  vendorProductCategoryId String?
+  vendorProductCategory VendorProductCategory? @relation(fields: [vendorId, vendorProductCategoryId], references: [vendorId, id], onDelete: NoAction, onUpdate: NoAction)
   sku                   String?
   brand                 String?
   unit                  String        @default("Piece")
@@ -167,5 +208,7 @@ model Product {
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 
+  @@index([vendorId, vendorProductTypeId])
+  @@index([vendorId, vendorProductCategoryId])
   @@map("products")
 }

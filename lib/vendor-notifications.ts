@@ -30,10 +30,17 @@ const categoryLabels = {
 /** Reads notifications belonging exclusively to the supplied vendor. */
 export async function getVendorNotifications(vendorId: string): Promise<VendorNotification[]> {
     const rows = await prisma.$queryRaw<NotificationRow[]>`
-        select id, category, title, description, is_read, created_at
-        from vendor_notifications
-        where vendor_id = ${vendorId}
-        order by created_at desc
+        select n.id, n.category, n.title, n.description, n.is_read, n.created_at
+        from vendor_notifications n
+        join vendors v on v.id = n.vendor_id
+        where n.vendor_id = ${vendorId}
+          and case n.category
+            when 'ORDERS' then v."orderNotifications"
+            when 'DELIVERIES' then v."deliveryNotifications"
+            when 'PAYMENTS' then v."paymentNotifications"
+            else true
+          end
+        order by n.created_at desc
     `;
 
     return rows.map((row) => ({

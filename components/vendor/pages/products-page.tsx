@@ -19,6 +19,7 @@ type DatabaseProduct = {
     sku: string | null;
     category: string;
     productType: "SHOP_PRODUCT" | "CUSTOMER_PROVIDED";
+    vendorProductType: { name: string } | null;
     price: number;
     stock: number;
     status: "ACTIVE" | "LOW_STOCK" | "OUT_OF_STOCK";
@@ -45,7 +46,7 @@ export function ProductsPage({ query = "", status = ALL_STATUSES, products: init
         const timer = window.setInterval(refreshProducts, 3_000);
         return () => { active = false; window.clearInterval(timer); };
     }, []);
-    const products = allProducts.filter((product) => matchesStatus(status, label(product.status)) && matchesQuery(query, product.name, product.sku, product.category));
+    const products = allProducts.filter((product) => matchesStatus(status, label(product.status)) && matchesQuery(query, product.name, product.sku, product.category, product.vendorProductType?.name));
     const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
     const currentPage = Math.min(page, totalPages);
     const pageProducts = products.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -66,17 +67,17 @@ export function ProductsPage({ query = "", status = ALL_STATUSES, products: init
             isEmpty={products.length === 0}
             emptyMessage="No products match these filters."
             toolbar={
-                <ListFilters action="/vendor/products" query={query} status={status} statuses={statuses} searchPlaceholder="Search by product, SKU or category...">
+                <ListFilters action="/vendor/products" query={query} status={status} statuses={statuses} searchPlaceholder="Search by product, SKU, type or category...">
                     {products.length <= PAGE_SIZE && <ResultCount shown={pageProducts.length} total={products.length} noun="products" />}
                 </ListFilters>
             }
             footer={products.length > PAGE_SIZE && (
                 <DirectoryTablePagination label="Product table pagination" page={currentPage} pageCount={totalPages} onPageChange={setPage}>
-                    Showing {(currentPage - 1) * PAGE_SIZE + 1}?{(currentPage - 1) * PAGE_SIZE + pageProducts.length} of {products.length} products
+                    Showing {(currentPage - 1) * PAGE_SIZE + 1}–{(currentPage - 1) * PAGE_SIZE + pageProducts.length} of {products.length} products
                 </DirectoryTablePagination>
             )}
         >
-            {pageProducts.map((product, index) => <TableRow key={product.id}><TableCell className="tabular-nums text-muted-foreground">{(currentPage - 1) * PAGE_SIZE + index + 1}</TableCell><TableCell><EntityLink href={`/vendor/products/${product.id}`}>{product.name}</EntityLink></TableCell><TableCell>{product.productType === "CUSTOMER_PROVIDED" ? "Customer-provided" : "Shop product"}</TableCell><TableCell>{product.sku || "—"}</TableCell><TableCell>{product.category}</TableCell><TableCell className="tabular-nums">{product.productType === "CUSTOMER_PROVIDED" ? "Not for sale" : formatNpr(product.price)}</TableCell><TableCell className="tabular-nums">{product.stock}</TableCell><TableCell><VendorStatus value={label(product.status)} /></TableCell><TableCell>{new Date(product.createdAt).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/products/${product.id}/edit`} />}>Edit</Button></TableCell></TableRow>)}
+            {pageProducts.map((product, index) => <TableRow key={product.id}><TableCell className="tabular-nums text-muted-foreground">{(currentPage - 1) * PAGE_SIZE + index + 1}</TableCell><TableCell><EntityLink href={`/vendor/products/${product.id}`}>{product.name}</EntityLink></TableCell><TableCell>{product.vendorProductType?.name ?? (product.productType === "CUSTOMER_PROVIDED" ? "Customer-provided" : "Shop product")}</TableCell><TableCell>{product.sku || "—"}</TableCell><TableCell>{product.category}</TableCell><TableCell className="tabular-nums">{product.productType === "CUSTOMER_PROVIDED" ? "Not for sale" : formatNpr(product.price)}</TableCell><TableCell className="tabular-nums">{product.stock}</TableCell><TableCell><VendorStatus value={label(product.status)} /></TableCell><TableCell>{new Date(product.createdAt).toLocaleDateString()}</TableCell><TableCell><Button size="sm" variant="ghost" render={<Link href={`/vendor/products/${product.id}/edit`} />}>Edit</Button></TableCell></TableRow>)}
         </DataTableCard>
     </>;
 }

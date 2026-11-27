@@ -56,11 +56,10 @@ export function OrdersPage({ query = "", status = ALL_STATUSES }: { query?: stri
         <MetricGrid items={metrics} columns="grid-cols-2 lg:grid-cols-5" className="mb-6" />
         <CreatedOrdersTable orders={allOrders} loading={loading} error={error} />
 
-
         <DataTableCard
             headers={COLUMNS}
             isEmpty={Boolean(error) || orders.length === 0}
-            emptyMessage={error || (loading ? "Loading orders?" : "No orders match these filters.")}
+            emptyMessage={error || (loading ? "Loading orders…" : "No orders match these filters.")}
             toolbar={
                 <ListFilters action="/vendor/orders" query={query} status={status} statuses={statuses} searchPlaceholder="Search by order ID, customer or phone...">
                     <ResultCount shown={orders.length} total={allOrders.length} noun="orders" />

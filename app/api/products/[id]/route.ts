@@ -119,7 +119,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const product = await prisma.product.update({
     where: { id },
-    data: result.data,
+    data: {
+      ...result.data,
+      ...(result.data.category !== existing.category ? { vendorProductCategoryId: null } : {}),
+    },
     include: { vendor: { select: { id: true, businessName: true, city: true, district: true } } },
   });
 

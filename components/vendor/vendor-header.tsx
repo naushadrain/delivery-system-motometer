@@ -32,7 +32,6 @@ import {
 import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/vendor/confirmation-dialog";
 import { vendorNavItems } from "@/components/vendor/vendor-nav";
-import { vendorProfile } from "@/lib/vendor-data";
 import { clearStoredAuth } from "@/lib/auth-client";
 import { VendorStoreStatus, type VendorStoreHours } from "./vendor-store-status";
 
@@ -54,12 +53,14 @@ export function VendorHeader({
     onMobileMenu,
     mobileMenuOpen,
     storeHours,
+    businessName = "Vendor",
 }: {
     sidebarCollapsed: boolean;
     onToggleSidebar: () => void;
     onMobileMenu: () => void;
     mobileMenuOpen: boolean;
     storeHours: VendorStoreHours | null;
+    businessName?: string;
 }) {
     const { theme, setTheme } = useTheme();
     const router = useRouter();
@@ -161,12 +162,12 @@ export function VendorHeader({
                     <DropdownMenuTrigger className="ml-1 flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium outline-none hover:bg-slate-100 dark:hover:bg-slate-800">
                         <Avatar className="h-8 w-8">
                             <AvatarFallback className="bg-brand-blue text-xs font-semibold text-white">
-                                KM
+                                {businessName.trim().slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                         </Avatar>
                         <div className="hidden text-left sm:block">
                             <p className="text-sm font-semibold leading-tight">
-                                {vendorProfile.businessName}
+                                {businessName}
                             </p>
                             <p className="text-[11px] text-slate-500">Vendor</p>
                         </div>

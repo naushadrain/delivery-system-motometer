@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 
 import { CustomersPage } from "@/components/vendor/pages";
-import { ALL_STATUSES, readParam } from "@/lib/vendor-filters";
+import { getVendorCustomers, readCustomerFilters, requireCustomerVendorId } from "@/lib/vendor-customers";
 
 export const metadata: Metadata = { title: "Customers" };
 
 export default async function Page({
     searchParams,
 }: PageProps<"/vendor/customers">) {
-    const filters = await searchParams;
+    const vendorId = await requireCustomerVendorId();
+    const filters = readCustomerFilters(await searchParams);
+    const directory = await getVendorCustomers(vendorId, filters);
 
-    return (
-        <CustomersPage
-            query={readParam(filters.q)}
-            status={readParam(filters.status, ALL_STATUSES)}
-        />
-    );
+    return <CustomersPage directory={directory} filters={filters} />;
 }

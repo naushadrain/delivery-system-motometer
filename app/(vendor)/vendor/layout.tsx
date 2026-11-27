@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { VendorShell } from "@/components/vendor/vendor-shell";
-import { verifyAuthToken } from "@/lib/auth";
-import { AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import prisma from "@/lib/dbconnect";
+import { getVendorPortalSession } from "@/lib/vendor-portal-session";
 
 /**
  * Titles for every page under `/vendor`.
@@ -23,14 +22,14 @@ export const metadata: Metadata = {
 };
 
 async function getVendorStoreHours() {
-    const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
-    const auth = token ? await verifyAuthToken(token).catch(() => null) : null;
-    if (auth?.role !== "VENDOR" || !auth.sub) return null;
+    const auth = await getVendorPortalSession();
+    if (!auth?.sub) redirect("/login");
+    if (auth.role !== "VENDOR") return null;
 
     try {
         const vendor = await prisma.vendor.findUnique({
             where: { userId: auth.sub, status: "ACTIVE" },
-            select: { openingTime: true, closingTime: true },
+            select: { businessName: true, openingTime: true, closingTime: true },
         });
         return vendor ? { ...vendor, initialTime: Date.now() } : null;
     } catch (error) {

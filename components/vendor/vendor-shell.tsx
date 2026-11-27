@@ -15,7 +15,7 @@ import type { VendorStoreHours } from "./vendor-store-status";
  */
 export function VendorShell({ children, storeHours }: {
     children: React.ReactNode;
-    storeHours: VendorStoreHours | null;
+    storeHours: (VendorStoreHours & { businessName: string }) | null;
 }) {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -35,6 +35,7 @@ export function VendorShell({ children, storeHours }: {
                     onMobileMenu={() => setMobileOpen(true)}
                     mobileMenuOpen={mobileOpen}
                     storeHours={storeHours}
+                    businessName={storeHours?.businessName}
                 />
 
                 <main

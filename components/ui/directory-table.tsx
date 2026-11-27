@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Table } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -38,21 +39,29 @@ export function DirectoryTableToolbar({ controls, search, children }: {
     );
 }
 
-export function DirectoryTablePagination({ label, page, pageCount, onPageChange, children }: {
+export function DirectoryTablePagination({ label, page, pageCount, onPageChange, getPageHref, children }: {
     label: string;
     page: number;
     pageCount: number;
-    onPageChange: (page: number) => void;
     children: ReactNode;
-}) {
+} & (
+    | { onPageChange: (page: number) => void; getPageHref?: never }
+    | { getPageHref: (page: number) => string; onPageChange?: never }
+)) {
     const start = Math.max(1, Math.min(page - 2, pageCount - 4));
     const numbers = Array.from({ length: Math.min(pageCount, 5) }, (_, index) => start + index);
+
+    function navigation(target: number, disabled = false) {
+        if (disabled) return { type: "button" as const, disabled: true };
+        if (getPageHref) return { render: <Link href={getPageHref(target)} prefetch={false} scroll={false} /> };
+        return { type: "button" as const, onClick: () => onPageChange(target) };
+    }
 
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
             <p aria-live="polite" className="text-xs text-muted-foreground">{children}</p>
             <nav aria-label={label} className="flex flex-wrap items-center gap-1">
-                <Button variant="outline" size="sm" disabled={page === 1} onClick={() => onPageChange(page - 1)}>Previous</Button>
+                <Button variant="outline" size="sm" {...navigation(page - 1, page === 1)}>Previous</Button>
                 {numbers.map((number) => (
                     <Button
                         key={number}
@@ -60,12 +69,12 @@ export function DirectoryTablePagination({ label, page, pageCount, onPageChange,
                         size="sm"
                         aria-label={`Page ${number}`}
                         aria-current={number === page ? "page" : undefined}
-                        onClick={() => onPageChange(number)}
+                        {...navigation(number)}
                     >
                         {number}
                     </Button>
                 ))}
-                <Button variant="outline" size="sm" disabled={page === pageCount} onClick={() => onPageChange(page + 1)}>Next</Button>
+                <Button variant="outline" size="sm" {...navigation(page + 1, page === pageCount)}>Next</Button>
             </nav>
         </div>
     );

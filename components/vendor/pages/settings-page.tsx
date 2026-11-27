@@ -1,205 +1,262 @@
+"use client";
+
+import type { ComponentProps, FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { kathmanduAreas, vendorProfile } from "@/lib/vendor-data";
-import {
-    FormField,
-    NativeSelect,
-    PageTitle,
-    TextField,
-    VendorCard,
-    VendorCardHeader,
-} from "@/components/vendor/ui";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { NativeSelect, PageTitle, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
+import { authFetch, clearStoredAuth } from "@/lib/auth-client";
+import type { VendorSettings } from "@/lib/vendor-settings";
 
-const NOTIFICATION_TOGGLES = [
-    "Order Notifications",
-    "Delivery Notifications",
-    "Promotion Notifications",
-    "Email Notifications",
-];
+const settingsUrl = "/api/vendor/settings";
+const sections = [
+    { id: "account", title: "Account" },
+    { id: "business", title: "Business" },
+    { id: "notifications", title: "Notifications" },
+    { id: "security", title: "Security" },
+    { id: "delivery", title: "Delivery Preferences" },
+] as const;
+type Section = (typeof sections)[number]["id"];
 
-/**
- * One tab per settings group. Each `fields` entry becomes a text input; `extra`
- * renders the controls unique to that tab.
- *
- * Input `name`s are prefixed with the tab key so the ids stay unique — every
- * tab panel is in the DOM at once, even when hidden.
- */
-const TABS = [
-    {
-        key: "account",
-        label: "Account",
-        title: "Account Settings",
-        description: "The person who signs in and receives store alerts.",
-        fields: [
-            { label: "Name", value: vendorProfile.owner },
-            { label: "Email", value: vendorProfile.email },
-            { label: "Phone", value: vendorProfile.phone },
-        ],
-    },
-    {
-        key: "business",
-        label: "Business",
-        title: "Business Settings",
-        description: "How your store appears to customers.",
-        fields: [
-            { label: "Business Name", value: vendorProfile.businessName },
-            { label: "Address", value: vendorProfile.address },
-            { label: "Opening Time", value: vendorProfile.openingTime },
-            { label: "Closing Time", value: vendorProfile.closingTime },
-        ],
-    },
-    {
-        key: "notifications",
-        label: "Notifications",
-        title: "Notification Preferences",
-        description: "Choose what you want to be told about.",
-        fields: [],
-    },
-    {
-        key: "security",
-        label: "Security",
-        title: "Security",
-        description: "Keep your vendor account protected.",
-        fields: [],
-    },
-    {
-        key: "delivery",
-        label: "Delivery Preferences",
-        title: "Delivery Preferences",
-        description: "Defaults applied to every new delivery request.",
-        fields: [],
-    },
-];
+const notificationFields = [
+    ["orderNotifications", "Order alerts"],
+    ["deliveryNotifications", "Delivery alerts"],
+    ["paymentNotifications", "Payment alerts"],
+] as const;
 
-function NotificationToggles() {
+type SettingsResponse = {
+    settings?: VendorSettings;
+    message?: string;
+    openOrderCount?: number;
+    signInAgain?: boolean;
+};
+
+function Field({ label, ...props }: ComponentProps<typeof Input> & { label: string }) {
     return (
-        <div className="space-y-1">
-            {NOTIFICATION_TOGGLES.map((toggle) => (
-                <label
-                    key={toggle}
-                    className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted/60"
-                >
-                    <span>{toggle}</span>
-                    <input
-                        type="checkbox"
-                        defaultChecked
-                        className="size-4 accent-brand-blue"
-                    />
-                </label>
-            ))}
-        </div>
+        <label className="grid gap-2 text-sm font-medium">
+            {label}
+            <Input {...props} />
+        </label>
     );
 }
 
-function SecurityControls() {
-    return (
-        <div className="space-y-4">
-            <TextField
-                label="Current Password"
-                name="security-current-password"
-                type="password"
-                placeholder="••••••••"
-            />
-            <TextField
-                label="New Password"
-                name="security-new-password"
-                type="password"
-                placeholder="••••••••"
-            />
-            <Button variant="outline">Change Password</Button>
-        </div>
-    );
+function CurrentPassword() {
+    return <Field label="Current password" name="currentPassword" type="password" autoComplete="current-password" required />;
 }
 
-function DeliveryControls() {
-    return (
-        <div className="space-y-4">
-            <FormField label="Default Vehicle">
-                <NativeSelect
-                    aria-label="Default vehicle"
-                    className="mt-2 h-9 w-full"
-                    options={["Bike", "Van"]}
-                />
-            </FormField>
-
-            <FormField label="Default Pickup Area">
-                <NativeSelect
-                    aria-label="Default pickup area"
-                    className="mt-2 h-9 w-full"
-                    defaultValue={vendorProfile.area}
-                    options={[...kathmanduAreas]}
-                />
-            </FormField>
-
-            <FormField label="Delivery Instructions">
-                <Textarea
-                    className="mt-2"
-                    placeholder="Default delivery instructions for riders"
-                />
-            </FormField>
-        </div>
-    );
+function SettingsFields({ section, settings }: { section: Section; settings: VendorSettings }) {
+    switch (section) {
+        case "account":
+            return (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Name" name="name" defaultValue={settings.user.name} autoComplete="name" required maxLength={100} />
+                    <Field label="Email" type="email" value={settings.user.email} readOnly />
+                    <Field label="Phone" name="phone" type="tel" defaultValue={settings.user.phone ?? ""} autoComplete="tel" required />
+                    <CurrentPassword />
+                </div>
+            );
+        case "business":
+            return (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Business name" name="businessName" defaultValue={settings.businessName} required maxLength={150} />
+                    <Field label="Business address" name="address" defaultValue={settings.address} required maxLength={255} />
+                    <Field label="Store name" name="storeName" defaultValue={settings.storeName} required maxLength={150} />
+                    <Field label="Store address" name="storeAddress" defaultValue={settings.storeAddress} required maxLength={255} />
+                    <Field label="Opening time" name="openingTime" type="time" defaultValue={settings.openingTime?.padStart(5, "0") ?? ""} />
+                    <Field label="Closing time" name="closingTime" type="time" defaultValue={settings.closingTime?.padStart(5, "0") ?? ""} />
+                </div>
+            );
+        case "notifications":
+            return (
+                <fieldset className="space-y-2">
+                    <legend className="mb-2 text-sm text-muted-foreground">Choose the alerts shown in your vendor portal.</legend>
+                    {notificationFields.map(([name, label]) => (
+                        <label key={name} className="flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5 text-sm">
+                            {label}
+                            <input name={name} type="checkbox" defaultChecked={settings[name]} className="size-4 accent-brand-blue" />
+                        </label>
+                    ))}
+                </fieldset>
+            );
+        case "security":
+            return (
+                <div className="grid gap-4">
+                    <CurrentPassword />
+                    <Field label="New password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} />
+                    <Field label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} />
+                </div>
+            );
+        case "delivery":
+            return (
+                <div className="grid gap-4">
+                    <label className="grid gap-2 text-sm font-medium">
+                        Default vehicle
+                        <NativeSelect name="defaultVehicle" defaultValue={settings.defaultVehicle}>
+                            <option value="BIKE">Bike</option>
+                            <option value="VAN">Van</option>
+                        </NativeSelect>
+                    </label>
+                    <Field label="Default pickup address" name="defaultPickupAddress" defaultValue={settings.defaultPickupAddress ?? ""} placeholder={settings.storeAddress} maxLength={255} />
+                    <label className="grid gap-2 text-sm font-medium">
+                        Delivery instructions
+                        <Textarea name="deliveryInstructions" defaultValue={settings.deliveryInstructions ?? ""} maxLength={500} />
+                    </label>
+                </div>
+            );
+    }
 }
 
-/** The controls unique to a tab, if it has any. */
-function TabExtras({ tabKey }: { tabKey: string }) {
-    if (tabKey === "notifications") return <NotificationToggles />;
-    if (tabKey === "security") return <SecurityControls />;
-    if (tabKey === "delivery") return <DeliveryControls />;
-    return null;
+async function requestSettings(init: RequestInit) {
+    const response = await authFetch(settingsUrl, { cache: "no-store", ...init });
+    const data: SettingsResponse = await response.json().catch(() => ({}));
+    return { ok: response.ok, data };
 }
 
 export function SettingsPage() {
+    const router = useRouter();
+    const [settings, setSettings] = useState<VendorSettings>();
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState<Section | "delete" | null>(null);
+    const [error, setError] = useState("");
+    const [formRevision, setFormRevision] = useState(0);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        void requestSettings({ signal: controller.signal }).then(({ ok, data }) => {
+            if (controller.signal.aborted) return;
+            if (ok && data.settings) setSettings(data.settings);
+            else setError(data.message ?? "Could not load settings.");
+        }).catch(() => {
+            if (!controller.signal.aborted) setError("Could not load settings.");
+        }).finally(() => {
+            if (!controller.signal.aborted) setLoading(false);
+        });
+        return () => controller.abort();
+    }, []);
+
+    async function refreshSettings() {
+        setLoading(true);
+        setError("");
+        try {
+            const { ok, data } = await requestSettings({});
+            if (!ok || !data.settings) throw new Error(data.message ?? "Could not load settings.");
+            setSettings(data.settings);
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : "Could not load settings.");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function submit(event: FormEvent<HTMLFormElement>, section: Section | "delete") {
+        event.preventDefault();
+        if (busy) return;
+        const form = new FormData(event.currentTarget);
+        const payload = section === "notifications"
+            ? { section, ...Object.fromEntries(notificationFields.map(([name]) => [name, form.has(name)])) }
+            : { section, ...Object.fromEntries(form) };
+
+        setBusy(section);
+        setError("");
+        try {
+            const { ok, data } = await requestSettings({
+                method: section === "delete" ? "DELETE" : "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            if (!ok) {
+                if (data.openOrderCount !== undefined) {
+                    const openOrderCount = data.openOrderCount;
+                    setSettings((current) => current && { ...current, openOrderCount });
+                }
+                throw new Error(data.message ?? "Could not save your changes.");
+            }
+            toast.add({ title: data.message ?? "Settings saved.", type: "success" });
+            if (section === "delete" || data.signInAgain) {
+                clearStoredAuth();
+                router.replace("/login");
+                return;
+            }
+            if (data.settings) setSettings(data.settings);
+            setFormRevision((revision) => revision + 1);
+            if (section === "account" || section === "business") router.refresh();
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : "Could not save your changes.");
+        } finally {
+            setBusy(null);
+        }
+    }
+
     return (
         <>
-            <PageTitle
-                title="Settings"
-                description="Manage account, business and delivery preferences."
-            />
+            <PageTitle title="Settings" description="Manage your vendor account, store details and delivery preferences." />
+            {error && <p role="alert" className="mb-4 max-w-3xl rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{error}</p>}
+            {!settings && (loading
+                ? <p role="status" className="text-sm text-muted-foreground">Loading settings…</p>
+                : <Button variant="outline" onClick={() => void refreshSettings()}>Try again</Button>)}
 
-            <Tabs defaultValue="account">
-                <TabsList className="mb-6 flex h-auto flex-wrap">
-                    {TABS.map((tab) => (
-                        <TabsTrigger key={tab.key} value={tab.key}>
-                            {tab.label}
-                        </TabsTrigger>
+            {settings && (
+                <Tabs defaultValue="account" onValueChange={() => setError("")}>
+                    <TabsList className="mb-6 flex h-auto flex-wrap">
+                        {sections.map(({ id, title }) => <TabsTrigger key={id} value={id}>{title}</TabsTrigger>)}
+                        <TabsTrigger value="delete">Delete account</TabsTrigger>
+                    </TabsList>
+                    {sections.map(({ id, title }) => (
+                        <TabsContent key={id} value={id} className="space-y-4">
+                            <VendorCard className="max-w-3xl">
+                                <VendorCardHeader title={title} />
+                                <CardContent>
+                                    <form key={formRevision} className="space-y-5" onSubmit={(event) => void submit(event, id)}>
+                                        <fieldset disabled={busy !== null}>
+                                            <SettingsFields section={id} settings={settings} />
+                                        </fieldset>
+                                        <Button type="submit" disabled={busy !== null}>
+                                            {busy === id ? "Saving…" : id === "security" ? "Change password" : "Save changes"}
+                                        </Button>
+                                    </form>
+                                </CardContent>
+                            </VendorCard>
+                        </TabsContent>
                     ))}
-                </TabsList>
-
-                {TABS.map((tab) => (
-                    <TabsContent key={tab.key} value={tab.key}>
-                        <VendorCard className="max-w-3xl">
+                    <TabsContent value="delete">
+                        <VendorCard className="max-w-3xl border border-destructive/30">
                             <VendorCardHeader
-                                title={tab.title}
-                                subtitle={tab.description}
+                                title="Delete vendor account"
+                                subtitle="Deleting your account signs you out and disables vendor access. Your account and order records are retained."
                             />
-
-                            <CardContent className="space-y-5">
-                                {tab.fields.length > 0 && (
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        {tab.fields.map((field) => (
-                                            <TextField
-                                                key={field.label}
-                                                label={field.label}
-                                                name={`${tab.key}-${field.label}`}
-                                                defaultValue={field.value}
-                                            />
-                                        ))}
-                                    </div>
+                            <CardContent className="space-y-4">
+                                {settings.openOrderCount > 0 ? (
+                                    <>
+                                        <p className="text-sm" role="status">
+                                            {settings.openOrderCount === 1
+                                                ? "Complete or cancel your 1 open order before deleting your account."
+                                                : `Complete or cancel all ${settings.openOrderCount} open orders before deleting your account.`}
+                                        </p>
+                                        <Button variant="outline" disabled={loading || busy !== null} onClick={() => void refreshSettings()}>
+                                            {loading ? "Checking…" : "Refresh order status"}
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <form className="grid gap-4" onSubmit={(event) => void submit(event, "delete")}>
+                                        <fieldset className="grid gap-4 sm:grid-cols-2" disabled={busy !== null}>
+                                            <CurrentPassword />
+                                            <Field label="Type DELETE to confirm" name="confirmation" required autoComplete="off" />
+                                        </fieldset>
+                                        <Button type="submit" variant="destructive" className="w-fit" disabled={busy !== null}>
+                                            {busy === "delete" ? "Deleting…" : "Delete account"}
+                                        </Button>
+                                    </form>
                                 )}
-
-                                <TabExtras tabKey={tab.key} />
-
-                                <div className="border-t pt-5">
-                                    <Button>Save Changes</Button>
-                                </div>
                             </CardContent>
                         </VendorCard>
                     </TabsContent>
-                ))}
-            </Tabs>
+                </Tabs>
+            )}
         </>
     );
 }

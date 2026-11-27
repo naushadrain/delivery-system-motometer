@@ -4,7 +4,7 @@ export function splitFormData(formData: FormData) {
 
   for (const [key, value] of formData.entries()) {
     if (value instanceof File) {
-      if (value.size > 0) files[key] = value;
+      if (value.name || value.size > 0) files[key] = value;
     } else {
       fields[key] = value;
     }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
@@ -20,7 +19,6 @@ const ROLE_REDIRECTS: Record<string, string> = {
 };
 
 export default function LoginPage() {
-    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -57,7 +55,7 @@ export default function LoginPage() {
             localStorage.setItem("auth_token", data.token);
             localStorage.setItem("auth_user", JSON.stringify(data.user));
 
-            router.push(ROLE_REDIRECTS[data.user.role] ?? "/dashboard");
+            window.location.replace(ROLE_REDIRECTS[data.user.role] ?? "/dashboard");
         } catch {
             setError("Something went wrong. Please try again.");
         } finally {
