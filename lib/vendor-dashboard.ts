@@ -60,8 +60,8 @@ type SummaryRow = {
  * Returns a single vendor's live dashboard projection. This stays server-only
  * so database credentials and cross-vendor records never reach the browser.
  */
-export async function getVendorDashboard(vendorId: string, businessName: string): Promise<VendorDashboardData> {
-    const [summaryRows, productCount, dailySales, recentOrders, activeDeliveries] = await Promise.all([
+function loadVendorDashboard(vendorId: string) {
+    const [summaryRows, productCount, dailySales, recentOrders, activeDeliveries] = [
         prisma.$queryRaw<SummaryRow[]>`
             select
                 count(*) filter (where o.created_at >= date_trunc('day', now(), 'Asia/Kathmandu'))::int as today_orders,
@@ -112,12 +112,10 @@ export async function getVendorDashboard(vendorId: string, businessName: string)
             order by o.created_at desc
             limit 3
         `,
-    ]);
-
-    const summary = summaryRows[0];
+    ] as const;
+    const summary = summaryRows.then(([row]) => row);
     return {
-        businessName,
-        metrics: {
+        metrics: Promise.all([summary, productCount]).then(([summary, productCount]) => ({
             todayOrders: summary.today_orders,
             pendingOrders: summary.pending_orders,
             activeDeliveries: summary.active_deliveries,
@@ -126,25 +124,33 @@ export async function getVendorDashboard(vendorId: string, businessName: string)
             totalProducts: productCount,
             totalCustomers: summary.total_customers,
             completedDeliveries: summary.completed_deliveries,
-        },
-        sales: { today: summary.today_sales, week: summary.week_sales, month: summary.month_sales, total: summary.total_sales },
-        salesByDay: dailySales.map((sale) => ({ ...sale, label: sale.label.trim() })),
-        recentOrders: recentOrders.map((order) => ({ ...order, createdAt: order.created_at.toISOString() })),
-        orderStatusCounts: {
+        })),
+        sales: summary.then((summary) => ({ today: summary.today_sales, week: summary.week_sales, month: summary.month_sales, total: summary.total_sales })),
+        salesByDay: dailySales.then((rows) => rows.map((sale) => ({ ...sale, label: sale.label.trim() }))),
+        recentOrders: recentOrders.then((rows) => rows.map((order) => ({ ...order, createdAt: order.created_at.toISOString() }))),
+        orderStatusCounts: summary.then((summary) => ({
             PENDING: summary.pending,
             PROCESSING: summary.processing,
             READY: summary.ready,
             OUT_FOR_DELIVERY: summary.out_for_delivery,
             DELIVERED: summary.delivered,
             CANCELLED: summary.cancelled,
-        },
-        activeDeliveries: activeDeliveries.map((delivery) => ({
+        })),
+        activeDeliveries: activeDeliveries.then((rows) => rows.map((delivery) => ({
             orderNumber: delivery.order_number,
             customer: delivery.customer,
             pickup: delivery.pickup,
             destination: delivery.destination,
             vehicle: delivery.vehicle,
             status: delivery.status,
-        })),
+        }))),
     };
+}
+
+export async function getVendorDashboard(vendorId: string, businessName: string): Promise<VendorDashboardData> {
+    const data = loadVendorDashboard(vendorId);
+    const [metrics, sales, salesByDay, recentOrders, orderStatusCounts, activeDeliveries] = await Promise.all([
+        data.metrics, data.sales, data.salesByDay, data.recentOrders, data.orderStatusCounts, data.activeDeliveries,
+    ]);
+    return { businessName, metrics, sales, salesByDay, recentOrders, orderStatusCounts, activeDeliveries };
 }

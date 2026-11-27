@@ -1,6 +1,6 @@
 ﻿import { Bike } from "lucide-react";
 
-import { MetricGrid, PageTitle } from "@/components/vendor/ui";
+import { MetricGrid } from "@/components/vendor/ui";
 import { VendorDirectoryTable } from "@/components/vendor/vendor-directory-table";
 import { fleetStatus, type getVendorRiders } from "@/lib/vendor-fleet";
 
@@ -17,7 +17,6 @@ export function RidersPage({ riders, query, status }: {
 
     return (
         <>
-            <PageTitle title="Riders" description="Riders linked to your store and deliveries they completed for you." />
             <MetricGrid items={metrics} columns="grid-cols-3" className="mb-6" />
             <VendorDirectoryTable key={JSON.stringify([query, status])} title="Vendor riders"
                 initialQuery={query} initialStatus={status} emptyMessage="No riders have been assigned to your store."

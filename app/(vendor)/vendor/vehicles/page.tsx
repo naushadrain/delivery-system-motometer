@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { PageTitle } from "@/components/vendor/ui/page-title";
+import { SectionLoading } from "@/components/vendor/ui/section-loading";
 import type { Metadata } from "next";
 
 import VehiclesPage from "@/components/vendor/pages/vehicles-page";
@@ -7,9 +10,9 @@ import { requireVendorId } from "@/lib/vendor-portal-session";
 
 export const metadata: Metadata = { title: "Vehicles" };
 
-export default async function Page({
+async function Content({
     searchParams,
-}: PageProps<"/vendor/vehicles">) {
+}: Pick<PageProps<"/vendor/vehicles">, "searchParams">) {
     const filters = await searchParams;
     const vehicles = await getVendorVehicles(await requireVendorId());
 
@@ -20,4 +23,11 @@ export default async function Page({
             status={readParam(filters.status, ALL_STATUSES)}
         />
     );
+}
+
+export default function Page({ searchParams }: PageProps<"/vendor/vehicles">) {
+    return <>
+        <PageTitle title="Vehicles" description="Vehicles linked to your store and their current availability." />
+        <Suspense fallback={<SectionLoading label="Loading vehicles" />}><Content searchParams={searchParams} /></Suspense>
+    </>;
 }

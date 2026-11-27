@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,9 +11,7 @@ import { NativeSelect } from "./form-field";
 /**
  * Search + status filter bar for the vendor list pages.
  *
- * It is a plain GET `<form>`: submitting puts `?q=` and `?status=` in the URL,
- * the page re-renders on the server with the filtered rows, and the whole thing
- * needs no client-side JavaScript or state.
+ * Submitting updates the URL and renders the filtered rows on the server.
  */
 export function ListFilters({
     action,
@@ -36,7 +35,7 @@ export function ListFilters({
     const isFiltered = query !== "" || status !== ALL_STATUSES;
 
     return (
-        <form method="get" action={action}>
+        <Form action={action} scroll={false}>
             <DirectoryTableToolbar
                 controls={
                     <>
@@ -71,7 +70,7 @@ export function ListFilters({
             >
                 {children}
             </DirectoryTableToolbar>
-        </form>
+        </Form>
     );
 }
 

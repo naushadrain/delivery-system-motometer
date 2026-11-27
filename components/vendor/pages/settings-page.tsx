@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { NativeSelect, PageTitle, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
+import { NativeSelect, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
 import { authFetch, clearStoredAuth } from "@/lib/auth-client";
 import type { VendorSettings } from "@/lib/vendor-settings";
 
@@ -117,27 +117,13 @@ async function requestSettings(init: RequestInit) {
     return { ok: response.ok, data };
 }
 
-export function SettingsPage() {
+export function SettingsPage({ initialSettings }: { initialSettings: VendorSettings }) {
     const router = useRouter();
-    const [settings, setSettings] = useState<VendorSettings>();
-    const [loading, setLoading] = useState(true);
+    const [settings, setSettings] = useState(initialSettings);
+    const [loading, setLoading] = useState(false);
     const [busy, setBusy] = useState<Section | "delete" | null>(null);
     const [error, setError] = useState("");
     const [formRevision, setFormRevision] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        void requestSettings({ signal: controller.signal }).then(({ ok, data }) => {
-            if (controller.signal.aborted) return;
-            if (ok && data.settings) setSettings(data.settings);
-            else setError(data.message ?? "Could not load settings.");
-        }).catch(() => {
-            if (!controller.signal.aborted) setError("Could not load settings.");
-        }).finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-        });
-        return () => controller.abort();
-    }, []);
 
     async function refreshSettings() {
         setLoading(true);
@@ -172,7 +158,7 @@ export function SettingsPage() {
             if (!ok) {
                 if (data.openOrderCount !== undefined) {
                     const openOrderCount = data.openOrderCount;
-                    setSettings((current) => current && { ...current, openOrderCount });
+                    setSettings((current) => ({ ...current, openOrderCount }));
                 }
                 throw new Error(data.message ?? "Could not save your changes.");
             }
@@ -194,69 +180,62 @@ export function SettingsPage() {
 
     return (
         <>
-            <PageTitle title="Settings" description="Manage your vendor account, store details and delivery preferences." />
             {error && <p role="alert" className="mb-4 max-w-3xl rounded-lg border border-destructive/30 p-3 text-sm text-destructive">{error}</p>}
-            {!settings && (loading
-                ? <p role="status" className="text-sm text-muted-foreground">Loading settings…</p>
-                : <Button variant="outline" onClick={() => void refreshSettings()}>Try again</Button>)}
-
-            {settings && (
-                <Tabs defaultValue="account" onValueChange={() => setError("")}>
-                    <TabsList className="mb-6 flex h-auto flex-wrap">
-                        {sections.map(({ id, title }) => <TabsTrigger key={id} value={id}>{title}</TabsTrigger>)}
-                        <TabsTrigger value="delete">Delete account</TabsTrigger>
-                    </TabsList>
-                    {sections.map(({ id, title }) => (
-                        <TabsContent key={id} value={id} className="space-y-4">
-                            <VendorCard className="max-w-3xl">
-                                <VendorCardHeader title={title} />
-                                <CardContent>
-                                    <form key={formRevision} className="space-y-5" onSubmit={(event) => void submit(event, id)}>
-                                        <fieldset disabled={busy !== null}>
-                                            <SettingsFields section={id} settings={settings} />
-                                        </fieldset>
-                                        <Button type="submit" disabled={busy !== null}>
-                                            {busy === id ? "Saving…" : id === "security" ? "Change password" : "Save changes"}
-                                        </Button>
-                                    </form>
-                                </CardContent>
-                            </VendorCard>
-                        </TabsContent>
-                    ))}
-                    <TabsContent value="delete">
-                        <VendorCard className="max-w-3xl border border-destructive/30">
-                            <VendorCardHeader
-                                title="Delete vendor account"
-                                subtitle="Deleting your account signs you out and disables vendor access. Your account and order records are retained."
-                            />
-                            <CardContent className="space-y-4">
-                                {settings.openOrderCount > 0 ? (
-                                    <>
-                                        <p className="text-sm" role="status">
-                                            {settings.openOrderCount === 1
-                                                ? "Complete or cancel your 1 open order before deleting your account."
-                                                : `Complete or cancel all ${settings.openOrderCount} open orders before deleting your account.`}
-                                        </p>
-                                        <Button variant="outline" disabled={loading || busy !== null} onClick={() => void refreshSettings()}>
-                                            {loading ? "Checking…" : "Refresh order status"}
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <form className="grid gap-4" onSubmit={(event) => void submit(event, "delete")}>
-                                        <fieldset className="grid gap-4 sm:grid-cols-2" disabled={busy !== null}>
-                                            <CurrentPassword />
-                                            <Field label="Type DELETE to confirm" name="confirmation" required autoComplete="off" />
-                                        </fieldset>
-                                        <Button type="submit" variant="destructive" className="w-fit" disabled={busy !== null}>
-                                            {busy === "delete" ? "Deleting…" : "Delete account"}
-                                        </Button>
-                                    </form>
-                                )}
+            <Tabs defaultValue="account" onValueChange={() => setError("")}>
+                <TabsList className="mb-6 flex h-auto flex-wrap">
+                    {sections.map(({ id, title }) => <TabsTrigger key={id} value={id}>{title}</TabsTrigger>)}
+                    <TabsTrigger value="delete">Delete account</TabsTrigger>
+                </TabsList>
+                {sections.map(({ id, title }) => (
+                    <TabsContent key={id} value={id} className="space-y-4">
+                        <VendorCard className="max-w-3xl">
+                            <VendorCardHeader title={title} />
+                            <CardContent>
+                                <form key={formRevision} className="space-y-5" onSubmit={(event) => void submit(event, id)}>
+                                    <fieldset disabled={busy !== null}>
+                                        <SettingsFields section={id} settings={settings} />
+                                    </fieldset>
+                                    <Button type="submit" disabled={busy !== null}>
+                                        {busy === id ? "Saving…" : id === "security" ? "Change password" : "Save changes"}
+                                    </Button>
+                                </form>
                             </CardContent>
                         </VendorCard>
                     </TabsContent>
-                </Tabs>
-            )}
+                ))}
+                <TabsContent value="delete">
+                    <VendorCard className="max-w-3xl border border-destructive/30">
+                        <VendorCardHeader
+                            title="Delete vendor account"
+                            subtitle="Deleting your account signs you out and disables vendor access. Your account and order records are retained."
+                        />
+                        <CardContent className="space-y-4">
+                            {settings.openOrderCount > 0 ? (
+                                <>
+                                    <p className="text-sm" role="status">
+                                        {settings.openOrderCount === 1
+                                            ? "Complete or cancel your 1 open order before deleting your account."
+                                            : `Complete or cancel all ${settings.openOrderCount} open orders before deleting your account.`}
+                                    </p>
+                                    <Button variant="outline" disabled={loading || busy !== null} onClick={() => void refreshSettings()}>
+                                        {loading ? "Checking…" : "Refresh order status"}
+                                    </Button>
+                                </>
+                            ) : (
+                                <form className="grid gap-4" onSubmit={(event) => void submit(event, "delete")}>
+                                    <fieldset className="grid gap-4 sm:grid-cols-2" disabled={busy !== null}>
+                                        <CurrentPassword />
+                                        <Field label="Type DELETE to confirm" name="confirmation" required autoComplete="off" />
+                                    </fieldset>
+                                    <Button type="submit" variant="destructive" className="w-fit" disabled={busy !== null}>
+                                        {busy === "delete" ? "Deleting…" : "Delete account"}
+                                    </Button>
+                                </form>
+                            )}
+                        </CardContent>
+                    </VendorCard>
+                </TabsContent>
+            </Tabs>
         </>
     );
 }

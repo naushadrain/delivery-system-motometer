@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Form from "next/form";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { CustomerPageSize } from "@/components/vendor/customer-page-size";
 import { customerPageSizes, customerStatusLabels, type CustomerDirectory, type CustomerFilters } from "@/lib/vendor-customers";
 import { formatNpr } from "@/lib/vendor-data";
 import { formatDeliveryDate } from "@/lib/vendor-delivery-data";
-import { EntityLink, MetricGrid, NativeSelect, PageTitle, VendorStatus } from "@/components/vendor/ui";
+import { EntityLink, MetricGrid, NativeSelect, VendorStatus } from "@/components/vendor/ui";
 
 const path = "/vendor/customers";
 const columns = [
@@ -46,11 +47,10 @@ export function CustomersPage({ directory, filters }: { directory: CustomerDirec
 
     return (
         <>
-            <PageTitle title="Customers" description="View the customers who have ordered from your store." />
             <MetricGrid items={metrics} className="mb-6" />
 
             <DirectoryTablePanel aria-label="Customer directory">
-                <form method="get" action={path} key={`${filters.query}:${filters.status}:${filters.pageSize}`}>
+                <Form scroll={false} action={path} key={`${filters.query}:${filters.status}:${filters.pageSize}`}>
                     <input type="hidden" name="sort" value={filters.sort} />
                     <input type="hidden" name="direction" value={filters.direction} />
                     <DirectoryTableToolbar
@@ -74,7 +74,7 @@ export function CustomersPage({ directory, filters }: { directory: CustomerDirec
                             </>
                         }
                     />
-                </form>
+                </Form>
 
                 <DirectoryTable aria-label="Vendor customers">
                     <TableHeader>

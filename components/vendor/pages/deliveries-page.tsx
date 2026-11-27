@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, ListFilter, Plus, RefreshCw, Search, Truck } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, ListFilter, RefreshCw, Search, Truck } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { DirectoryTable, DirectoryTablePagination, DirectoryTablePanel, DirectoryTableToolbar } from "@/components/ui/directory-table";
@@ -140,17 +140,6 @@ export function DeliveriesPage({ deliveries, initialQuery, initialStatus }: {
 
     return (
         <div className="space-y-6">
-            <header className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h2 className="text-3xl font-semibold tracking-tight">Deliveries</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">View and manage orders that require delivery.</p>
-                </div>
-                <Button render={<Link href="/vendor/orders/create" />}>
-                    <Plus aria-hidden="true" />
-                    Create delivery order
-                </Button>
-            </header>
-
             {deliveries && (
                 <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                     {metrics.map(({ label, value }) => (

@@ -19,15 +19,19 @@ export const getVendorPortalSession = cache(async () => {
     }
 });
 
-export const requireVendorId = cache(async () => {
+export const requireVendorStore = cache(async () => {
     const auth = await getVendorPortalSession();
     if (!auth) redirect("/login");
     if (auth.role !== "VENDOR") notFound();
 
     const vendor = await prisma.vendor.findUnique({
         where: { userId: auth.sub, status: "ACTIVE" },
-        select: { id: true },
+        select: { id: true, businessName: true, openingTime: true, closingTime: true },
     });
     if (!vendor) notFound();
-    return vendor.id;
+    return { ...vendor, initialTime: Date.now() };
 });
+
+export async function requireVendorId() {
+    return (await requireVendorStore()).id;
+}

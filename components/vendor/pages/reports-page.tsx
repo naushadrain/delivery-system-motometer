@@ -1,4 +1,5 @@
-﻿import { CheckCircle2 } from "lucide-react";
+import Form from "next/form";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,7 +7,7 @@ import { ReportDownloads } from "@/components/vendor/report-downloads";
 import { VendorDirectoryTable } from "@/components/vendor/vendor-directory-table";
 import { formatNpr } from "@/lib/vendor-data";
 import { reportPeriods, type VendorReport } from "@/lib/vendor-reports";
-import { BarChart, MetricGrid, NativeSelect, PageTitle, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
+import { BarChart, MetricGrid, NativeSelect, VendorCard, VendorCardHeader } from "@/components/vendor/ui";
 
 function statusLabel(value: string) {
     const labels: Record<string, string> = {
@@ -45,9 +46,8 @@ export function ReportsPage({ period, report }: { period: keyof typeof reportPer
 
     return (
         <>
-            <PageTitle title="Reports" description="Track sales, orders, customers and deliveries for your store." />
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-card p-4">
-                <form method="get" action="/vendor/reports" key={`${period}:${report.selectedDate}`} className="flex flex-wrap items-end gap-3">
+                <Form scroll={false} action="/vendor/reports" key={`${period}:${report.selectedDate}`} className="flex flex-wrap items-end gap-3">
                     <label className="grid gap-1 text-sm font-medium">
                         Period
                         <NativeSelect name="period" defaultValue={period}>
@@ -59,7 +59,7 @@ export function ReportsPage({ period, report }: { period: keyof typeof reportPer
                         <Input name="date" type="date" defaultValue={report.selectedDate} required />
                     </label>
                     <Button type="submit">Generate report</Button>
-                </form>
+                </Form>
                 <ReportDownloads filename={`vendor-report-${period}-${report.from}`} rows={exportRows} />
             </div>
             <p className="mb-4 text-sm text-muted-foreground">{range} · Nepal time. Revenue is based on paid, non-cancelled orders placed in this period.</p>

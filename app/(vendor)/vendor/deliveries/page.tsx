@@ -1,3 +1,9 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageTitle } from "@/components/vendor/ui/page-title";
+import { SectionLoading } from "@/components/vendor/ui/section-loading";
 import type { Metadata } from "next";
 
 import { DeliveriesPage } from "@/components/vendor/pages/deliveries-page";
@@ -6,9 +12,9 @@ import { getVendorDeliveries, requireDeliveryVendorId } from "@/lib/vendor-deliv
 
 export const metadata: Metadata = { title: "Deliveries" };
 
-export default async function Page({
+async function DeliveriesContent({
     searchParams,
-}: PageProps<"/vendor/deliveries">) {
+}: Pick<PageProps<"/vendor/deliveries">, "searchParams">) {
     const [filters, vendorId] = await Promise.all([searchParams, requireDeliveryVendorId()]);
     const query = readParam(filters.q);
     const status = readParam(filters.status, ALL_STATUSES);
@@ -25,4 +31,12 @@ export default async function Page({
             initialStatus={status}
         />
     );
+}
+
+export default function Page({ searchParams }: PageProps<"/vendor/deliveries">) {
+    return <>
+        <PageTitle title="Deliveries" description="View and manage orders that require delivery."
+            action={<Button render={<Link href="/vendor/orders/create" />}><Plus />Create delivery order</Button>} />
+        <Suspense fallback={<SectionLoading label="Loading deliveries table" />}><DeliveriesContent searchParams={searchParams} /></Suspense>
+    </>;
 }

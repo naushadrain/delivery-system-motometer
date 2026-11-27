@@ -4,7 +4,9 @@ import { getVendorDashboard } from "@/lib/vendor-dashboard";
 
 export const runtime = "nodejs";
 
-/** Live, authenticated data source used by the vendor dashboard refresh loop. */
+const headers = { "Cache-Control": "private, no-store" };
+
+/** Authenticated dashboard snapshot for the signed-in vendor. */
 export async function GET(request: Request) {
     try {
         const { sub: userId } = await requireRole(request, ["VENDOR"]);
@@ -14,14 +16,17 @@ export async function GET(request: Request) {
         });
 
         if (!vendor || vendor.status !== "ACTIVE") {
-            return Response.json({ message: "Your vendor account is not active." }, { status: 403 });
+            return Response.json({ message: "Your vendor account is not active." }, { status: 403, headers });
         }
 
-        return Response.json(await getVendorDashboard(vendor.id, vendor.businessName), {
-            headers: { "Cache-Control": "no-store" },
-        });
+        const requestedVendorId = new URL(request.url).searchParams.get("vendorId");
+        if (requestedVendorId !== null && requestedVendorId !== vendor.id) {
+            return Response.json({ message: "Your vendor session has changed." }, { status: 409, headers });
+        }
+
+        return Response.json(await getVendorDashboard(vendor.id, vendor.businessName), { headers });
     } catch (error) {
-        if (error instanceof AuthError) return Response.json({ message: error.message }, { status: error.status });
+        if (error instanceof AuthError) return Response.json({ message: error.message }, { status: error.status, headers });
         throw error;
     }
 }

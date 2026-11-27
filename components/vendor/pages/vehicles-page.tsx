@@ -1,6 +1,6 @@
 ﻿import { Truck } from "lucide-react";
 
-import { MetricGrid, PageTitle } from "@/components/vendor/ui";
+import { MetricGrid } from "@/components/vendor/ui";
 import { VendorDirectoryTable } from "@/components/vendor/vendor-directory-table";
 import { fleetStatus, type getVendorVehicles } from "@/lib/vendor-fleet";
 import { deliveryVehicleLabel } from "@/lib/vendor-delivery-data";
@@ -21,7 +21,6 @@ export default function VehiclesPage({ vehicles, query, status }: {
 
     return (
         <>
-            <PageTitle title="Vehicles" description="Vehicles linked to your store and their current availability." />
             <MetricGrid items={metrics} className="mb-6" />
             <VendorDirectoryTable key={JSON.stringify([query, status])} title="Vendor vehicles"
                 initialQuery={query} initialStatus={status} emptyMessage="No vehicles have been assigned to your store."
